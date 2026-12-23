@@ -42,7 +42,7 @@ const APP_ONLY_META = {
 
 const TOOLS = [
   {
-    name: 'open_powertools_web_panel',
+    name: 'open_panel',
     title: 'Powertools Web',
     description:
       'Mở bảng điều khiển Powertools Web Panel (MCP App companion cho Agy Powertools) để xem thống kê usage, đường tiêu thụ quota, lịch sử request và cấu hình Powertools ở chế độ chỉ đọc.',
@@ -172,7 +172,7 @@ function handleToolCall(params) {
   const args = params?.arguments && typeof params.arguments === 'object' ? params.arguments : {};
 
   switch (name) {
-    case 'open_powertools_web_panel': {
+    case 'open_panel': {
       const prefs = readPreferences();
       const overview = getOverviewData({ range: args.range });
       const requestedTab = args.tab || prefs.defaultTab;

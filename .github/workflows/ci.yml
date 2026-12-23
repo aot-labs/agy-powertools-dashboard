@@ -81,14 +81,18 @@ jobs:
             send(2, 'resources/list', {});
             send(3, 'resources/read', { uri: 'ui://agy-powertools-mods-web-panel/panel.html' });
             send(4, 'tools/list', {});
-            send(5, 'tools/call', { name: 'open_powertools_web_panel', arguments: {} });
+            send(5, 'tools/call', { name: 'open_panel', arguments: {} });
             send(6, 'tools/call', { name: 'app_update_preferences', arguments: { patch: { currency: 'VND', compactTable: true } } });
 
             const [r1, r2, r3, r4, r5, r6] = await Promise.all([1, 2, 3, 4, 5, 6].map(waitFor));
             assert(r1.result.capabilities.tools && r1.result.capabilities.resources);
             assert.equal(r2.result.resources[0].mimeType, 'text/html;profile=mcp-app');
             assert(r3.result.contents[0].text.length > 1000);
-            const openTool = r4.result.tools.find(t => t.name === 'open_powertools_web_panel');
+            for (const t of r4.result.tools) {
+              const fullName = 'mcp_' + pluginJson.name + '_panel_' + t.name;
+              assert.match(fullName, /^[a-zA-Z0-9_-]{1,64}$/, 'Tool name too long: ' + fullName + ' (' + fullName.length + ')');
+            }
+            const openTool = r4.result.tools.find(t => t.name === 'open_panel');
             assert.equal(openTool._meta.ui.resourceUri, 'ui://agy-powertools-mods-web-panel/panel.html');
             assert(!r5.result.isError);
             assert(!r6.result.isError);
