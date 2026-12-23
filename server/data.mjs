@@ -378,12 +378,25 @@ function readCoreFiles() {
   };
 }
 
+function normalizeLanguage(raw) {
+  if (typeof raw !== 'string') return undefined;
+  const clean = raw.trim().replaceAll('_', '-').toLowerCase();
+  if (!clean) return undefined;
+  if (clean === 'vi' || clean.startsWith('vi-')) return 'vi';
+  if (clean === 'zh' || clean === 'zh-cn' || clean.startsWith('zh-hans') || clean.startsWith('zh-sg')) {
+    return 'zh-CN';
+  }
+  if (clean === 'en' || clean.startsWith('en-')) return 'en';
+  return undefined;
+}
+
 function effectiveDisplayPrefs(settings, preferences) {
   const pricingMode = (preferences.pricingMode || settings.pricingMode) === 'promo' ? 'promo' : 'standard';
   const rawCur = preferences.currency || settings.currency;
   const currency = Object.hasOwn(CURRENCY_META, rawCur) ? rawCur : 'USD';
   const defaultRange = preferences.overviewRange || settings.overviewRange || 'weeklyQuota';
-  return { pricingMode, currency, currencyMeta: CURRENCY_META[currency] || CURRENCY_META.USD, defaultRange };
+  const language = normalizeLanguage(settings.language) || 'vi';
+  return { pricingMode, currency, currencyMeta: CURRENCY_META[currency] || CURRENCY_META.USD, defaultRange, language };
 }
 
 function buildQuotaPreview(snapshots) {
@@ -635,6 +648,7 @@ export function getOverviewData({ range, source, model } = {}) {
     currency: eff.currency,
     currencyMeta: eff.currencyMeta,
     pricingMode: eff.pricingMode,
+    language: eff.language,
     preferences,
     totalRecordsInCache: usage.length,
     kpis: {
@@ -763,6 +777,7 @@ export function getRequestsData({ range, search, model, source, status, page, pa
     currency: eff.currency,
     currencyMeta: eff.currencyMeta,
     pricingMode: eff.pricingMode,
+    language: eff.language,
     filters: {
       models: [...modelSet].sort(),
       sources: [...sourceSet].sort()
@@ -863,6 +878,7 @@ export function getQuotaData() {
     nowMs: Date.now(),
     currency: eff.currency,
     currencyMeta: eff.currencyMeta,
+    language: eff.language,
     accounts,
     burnCurves,
     timeline: timeline.slice(-20)
@@ -906,6 +922,7 @@ export function getConfigData() {
   const rawSettings = readJsonCached(settingsPath, {});
   const preferencesPath = join(resolveOwnDataDir(), 'preferences.json');
   return {
+    language: normalizeLanguage(rawSettings?.language) || 'vi',
     preferences: readPreferences(),
     preferencesPath,
     powertoolsSettingsPath: settingsPath,

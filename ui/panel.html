@@ -447,6 +447,14 @@
         configData: null,
         configSearch: '',
         compactTable: false,
+        lang: (() => {
+          try {
+            const raw = String(navigator.language || '').replaceAll('_', '-').toLowerCase();
+            if (raw.startsWith('zh')) return 'zh-CN';
+            if (raw.startsWith('en')) return 'en';
+          } catch {}
+          return 'vi';
+        })(),
         loading: false,
         connected: false,
         phase: 'Đang khởi tạo…',
@@ -478,6 +486,114 @@
         render();
       });
 
+      // Multi-language dictionary synced read-only from Agy Powertools settings.json (vi / en / zh-CN).
+      const I18N_PHRASES = [
+        ['Đang bắt tay với Antigravity host…', 'Connecting to Antigravity host…', '正在连接 Antigravity 宿主…'],
+        ['Đã kết nối host, đang chờ dữ liệu Powertools…', 'Connected, waiting for Powertools data…', '已连接宿主，正在等待 Powertools 数据…'],
+        ['Đã kết nối host, đang tải dữ liệu Powertools…', 'Connected, loading Powertools data…', '已连接宿主，正在加载 Powertools 数据…'],
+        ['Đang tải dữ liệu tổng quan…', 'Loading overview data…', '正在加载总览数据…'],
+        ['Đang tải dữ liệu quota…', 'Loading quota data…', '正在加载额度数据…'],
+        ['Đang tải lịch sử request…', 'Loading request history…', '正在加载请求历史…'],
+        ['Đang tải cấu hình…', 'Loading configuration…', '正在加载配置…'],
+        ['Đang tải…', 'Loading…', '加载中…'],
+        ['Đang khởi tạo…', 'Initializing…', '正在初始化…'],
+        ['↻ Làm mới', '↻ Refresh', '↻ 刷新'],
+        ['Tổng quan', 'Overview', '总览'],
+        ['Quota & Tài khoản', 'Quota & Accounts', '额度与账号'],
+        ['Lịch sử Request', 'Request History', '请求历史'],
+        ['Cấu hình & Tùy chọn', 'Config & Preferences', '配置与偏好'],
+        ['Chế độ đọc cache', 'Cache read mode', '缓存读取模式'],
+        ['Chu kỳ tuần', 'Weekly cycle', '本周周期'],
+        ['Hôm nay', 'Today', '今日'],
+        ['7 ngày', '7 days', '近 7 天'],
+        ['30 ngày', '30 days', '近 30 天'],
+        ['Tất cả nguồn', 'All sources', '所有来源'],
+        ['Tất cả model', 'All models', '所有模型'],
+        ['Tất cả', 'All', '全部'],
+        ['Mọi trạng thái', 'All statuses', '所有状态'],
+        ['Mọi model', 'All models', '所有模型'],
+        ['Thành công', 'Success', '成功'],
+        ['Lỗi hiển thị giao diện: ', 'UI render error: ', '界面渲染错误: '],
+        ['Lỗi: ', 'Error: ', '错误: '],
+        ['Lỗi', 'Error', '错误'],
+        ['Thử lại', 'Retry', '重试'],
+        ['Lọc', 'Filter', '筛选'],
+        ['← Trước', '← Prev', '← 上一页'],
+        ['Sau →', 'Next →', '下一页 →'],
+        ['Tổng Tokens', 'Total Tokens', '总 Token'],
+        ['Chi phí ước tính', 'Estimated Cost', '预估费用'],
+        ['Tiết kiệm cache', 'Cache savings', '缓存节省'],
+        ['Tốc độ stream TB', 'Avg Stream Speed', '平均流式速率'],
+        ['TTFT TB', 'Avg TTFT', '平均 TTFT'],
+        ['Hoạt động theo ngày', 'Daily Activity', '每日活动'],
+        ['Phân tích theo Model', 'Model Breakdown', '模型明细'],
+        ['Top Projects', 'Top Projects', '热门项目'],
+        ['Dự án', 'Project', '项目'],
+        ['Tỉ trọng', 'Share', '占比'],
+        ['Chi phí', 'Cost', '费用'],
+        ['Thời gian', 'Time', '时间'],
+        ['Chưa có dữ liệu.', 'No data yet.', '暂无数据。'],
+        ['Chưa có dữ liệu quota.', 'No quota data yet.', '暂无额度数据。'],
+        ['Chưa có dữ liệu cấu hình.', 'No configuration data yet.', '暂无配置数据。'],
+        ['Chưa có dữ liệu', 'No data', '暂无数据'],
+        ['Chưa có snapshot quota nào.', 'No quota snapshots found.', '暂无额度快照。'],
+        ['Chưa có lịch reset', 'No reset schedule', '暂无重置时间'],
+        ['Sắp reset', 'Resetting soon', '即将重置'],
+        ['Reset sau ', 'Resets in ', '重置于 '],
+        [' còn lại', ' left', ' 剩余'],
+        ['Cập nhật: ', 'Updated: ', '更新于: '],
+        ['Chưa đủ dữ liệu điểm mẫu để vẽ đường tiêu thụ.', 'Not enough sample points for burn curve.', '采样点不足，无法绘制消耗曲线。'],
+        ['Không có request nào trong khoảng thời gian này.', 'No requests in this time range.', '当前时间范围内无请求。'],
+        ['Không tìm thấy request phù hợp.', 'No matching requests found.', '未找到匹配的请求。'],
+        ['Tìm model, project, conversationId, lỗi…', 'Search model, project, conversationId, error…', '搜索模型、项目、会话 ID、错误…'],
+        ['Lọc khóa cấu hình Agy Powertools…', 'Filter Agy Powertools setting keys…', '筛选 Agy Powertools 配置项…'],
+        ['Tùy chọn riêng của Powertools Dashboard', 'Powertools Dashboard Preferences', 'Powertools Dashboard 专属偏好'],
+        ['Ghi riêng preferences.json', 'Writes own preferences.json', '仅写入自身 preferences.json'],
+        ['Tab mặc định khi mở', 'Default tab on open', '打开时默认标签页'],
+        ['Chọn tab hiển thị đầu tiên khi mở từ sidebar hoặc menu +.', 'First tab shown when opened from sidebar or + menu.', '从侧栏或 + 菜单打开时默认显示的标签页。'],
+        ['Ghi đè khoảng thời gian mặc định', 'Override default time range', '覆盖默认时间范围'],
+        ['Để trống sẽ kế thừa từ Agy Powertools (chỉ đọc).', 'Leave empty to inherit from Agy Powertools (read-only).', '留空则继承 Agy Powertools（只读）。'],
+        ['Ghi đè đơn vị tiền tệ', 'Override currency', '覆盖币种'],
+        ['Chỉ áp dụng cho Powertools Dashboard này.', 'Applies only to this dashboard.', '仅应用于此仪表盘。'],
+        ['Ghi đè bảng giá', 'Override pricing mode', '覆盖计价模式'],
+        ['Chọn standard hoặc promo cho ước tính chi phí trên Web.', 'Choose standard or promo for web cost estimates.', '为 Web 费用估算选择 standard 或 promo。'],
+        ['Theo Agy Powertools', 'Inherit Agy Powertools', '跟随 Agy Powertools'],
+        ['Bảng gọn (Compact table)', 'Compact table', '紧凑表格'],
+        ['Thu nhỏ padding các bảng dữ liệu để xem nhiều dòng hơn.', 'Reduce table cell padding to fit more rows.', '减小表格内边距以显示更多行。'],
+        ['Nhà cung cấp AI tùy chỉnh', 'Custom AI Providers', '自定义 AI 供应商'],
+        ['Cấu hình Agy Powertools', 'Agy Powertools Settings', 'Agy Powertools 配置'],
+        ['Chỉ đọc', 'Read-only', '只读'],
+        ['Trang ', 'Page ', '第 '],
+        ['Đã lưu tùy chọn riêng: ', 'Saved preference: ', '已保存偏好: '],
+        ['Lưu thất bại: ', 'Save failed: ', '保存失败: '],
+        ['Từ ', 'From ', '起始 '],
+        ['dự án', 'projects', '个项目'],
+        ['khóa', 'keys', '项'],
+        ['Vui lòng mở bảng này từ Antigravity (Powertools Dashboard).', 'Please open this panel from Antigravity (Powertools Dashboard).', '请在 Antigravity 中打开此面板 (Powertools Dashboard)。'],
+        ['Tuân thủ chuẩn Companion Plugin của Agy Powertools: tùy chọn riêng bên dưới được lưu tách biệt tại ', 'Companion plugin isolation: dashboard preferences are stored separately at ', '遵循 Agy Powertools 伴生插件规范：以下专属偏好独立保存于 '],
+        [' của Agy Powertools luôn ở chế độ CHỈ ĐỌC (không chỉnh sửa trực tiếp từ companion plugin).', ' of Agy Powertools is always READ-ONLY (never modified by this plugin).', ' 始终为只读（不会由本插件修改）。'],
+      ];
+      const I18N_MAPS = {
+        en: [...I18N_PHRASES].map(([vi, en]) => [vi, en]).sort((a, b) => b[0].length - a[0].length),
+        'zh-CN': [...I18N_PHRASES].map(([vi, , zh]) => [vi, zh]).sort((a, b) => b[0].length - a[0].length)
+      };
+      function tr(text) {
+        const s = String(text);
+        if (state.lang === 'vi' || !s) return s;
+        const pairs = I18N_MAPS[state.lang];
+        if (!pairs) return s;
+        let out = s;
+        for (const [src, dst] of pairs) {
+          if (out.includes(src)) out = out.split(src).join(dst);
+        }
+        return out;
+      }
+      function syncLang(lang) {
+        if (lang !== 'vi' && lang !== 'en' && lang !== 'zh-CN') return;
+        state.lang = lang;
+        try { document.documentElement.lang = lang; } catch {}
+      }
+
       function appendChild(parent, child) {
         if (child === null || child === undefined || child === false) return;
         if (Array.isArray(child)) {
@@ -485,7 +601,7 @@
           return;
         }
         if (typeof child === 'string' || typeof child === 'number') {
-          parent.appendChild(document.createTextNode(String(child)));
+          parent.appendChild(document.createTextNode(typeof child === 'string' ? tr(child) : String(child)));
         } else {
           parent.appendChild(child);
         }
@@ -497,7 +613,8 @@
           for (const [k, v] of Object.entries(attrs)) {
             if (v === null || v === undefined || v === false) continue;
             if (k === 'class') node.className = String(v);
-            else if (k === 'text') node.textContent = String(v);
+            else if (k === 'text') node.textContent = tr(v);
+            else if (k === 'placeholder' || k === 'title' || k === 'aria-label') node.setAttribute(k, tr(v));
             else if (k === 'style') node.setAttribute('style', String(v));
             else if (k === 'checked' || k === 'disabled' || k === 'selected') node[k] = Boolean(v);
             else if (k === 'value') node.value = String(v);
@@ -524,7 +641,7 @@
       function showToast(msg, isErr = false) {
         const node = document.getElementById('ptmod-toast');
         if (!node) return;
-        node.textContent = msg;
+        node.textContent = tr(msg);
         node.className = isErr ? 'ptmod-web-panel-toast is-err' : 'ptmod-web-panel-toast';
         node.hidden = false;
         clearTimeout(toastTimer);
@@ -626,6 +743,7 @@
           pushTrace('rx:tool-result');
           const sc = msg.params && msg.params.structuredContent;
           if (sc && sc.overview) {
+            if (sc.overview.language) syncLang(sc.overview.language);
             state.overview = sc.overview;
             if (sc.overview.range) state.range = sc.overview.range;
             if (sc.overview.preferences) state.compactTable = Boolean(sc.overview.preferences.compactTable);
@@ -726,6 +844,7 @@
             source: state.source,
             model: state.model
           });
+          if (data && data.language) syncLang(data.language);
           state.overview = data;
           if (data && data.preferences) state.compactTable = Boolean(data.preferences.compactTable);
           state.phase = '';
@@ -743,7 +862,9 @@
         state.error = '';
         render();
         try {
-          state.quota = await callTool('app_get_quota', {});
+          const data = await callTool('app_get_quota', {});
+          if (data && data.language) syncLang(data.language);
+          state.quota = data;
         } catch (err) {
           state.error = err.message;
         } finally {
@@ -757,7 +878,7 @@
         state.error = '';
         render();
         try {
-          state.requests = await callTool('app_get_requests', {
+          const data = await callTool('app_get_requests', {
             range: state.reqRange,
             search: state.reqSearch,
             model: state.reqModel,
@@ -766,6 +887,8 @@
             page: state.reqPage,
             pageSize: 50
           });
+          if (data && data.language) syncLang(data.language);
+          state.requests = data;
         } catch (err) {
           state.error = err.message;
         } finally {
@@ -780,6 +903,7 @@
         render();
         try {
           const data = await callTool('app_get_config', {});
+          if (data && data.language) syncLang(data.language);
           state.configData = data;
           if (data && data.preferences) state.compactTable = Boolean(data.preferences.compactTable);
         } catch (err) {
