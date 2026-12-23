@@ -29,7 +29,8 @@ jobs:
             const pluginRaw = fs.readFileSync('plugin.json', 'utf8');
             assert(Buffer.byteLength(pluginRaw) < 32 * 1024, 'plugin.json must be < 32 KiB');
             const pluginJson = JSON.parse(pluginRaw);
-            assert.match(pluginJson.name, /^agy-powertools-mods-[a-z0-9][a-z0-9-]{0,47}$/);
+            assert.match(pluginJson.name, /^[a-z0-9][a-z0-9-]{0,47}$/);
+            assert.equal(pluginJson.name, 'agy-powertools-dashboard');
 
             const mcpJson = JSON.parse(fs.readFileSync('mcp_config.json', 'utf8'));
             assert(mcpJson.mcpServers && mcpJson.mcpServers.panel, 'mcp_config.json must define panel server');
@@ -79,7 +80,7 @@ jobs:
 
             send(1, 'initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'ci', version: '1.0' } });
             send(2, 'resources/list', {});
-            send(3, 'resources/read', { uri: 'ui://agy-powertools-mods-web-panel/panel.html' });
+            send(3, 'resources/read', { uri: 'ui://agy-powertools-dashboard/panel.html' });
             send(4, 'tools/list', {});
             send(5, 'tools/call', { name: 'open_panel', arguments: {} });
             send(6, 'tools/call', { name: 'app_update_preferences', arguments: { patch: { currency: 'VND', compactTable: true } } });
@@ -93,7 +94,7 @@ jobs:
               assert.match(fullName, /^[a-zA-Z0-9_-]{1,64}$/, 'Tool name too long: ' + fullName + ' (' + fullName.length + ')');
             }
             const openTool = r4.result.tools.find(t => t.name === 'open_panel');
-            assert.equal(openTool._meta.ui.resourceUri, 'ui://agy-powertools-mods-web-panel/panel.html');
+            assert.equal(openTool._meta.ui.resourceUri, 'ui://agy-powertools-dashboard/panel.html');
             assert(!r5.result.isError);
             assert(!r6.result.isError);
             assert(fs.existsSync(path.join(tmpOwn, 'preferences.json')));

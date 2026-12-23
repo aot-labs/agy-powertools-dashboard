@@ -12,7 +12,7 @@ import {
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-export const MOD_ID = 'agy-powertools-mods-web-panel';
+export const MOD_ID = 'agy-powertools-dashboard';
 
 export const CURRENCY_META = Object.freeze({
   USD: { code: 'USD', symbol: '$', decimals: 2, fallback: 1, min: 1, max: 1, label: 'USD ($)' },

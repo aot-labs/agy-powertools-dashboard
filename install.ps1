@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 $ErrorActionPreference = 'Stop'
 
-$ModId = 'agy-powertools-mods-web-panel'
+$ModId = 'agy-powertools-dashboard'
 $SrcDir = (Resolve-Path $PSScriptRoot).Path
 $DestDir = Join-Path $HOME ".gemini\config\plugins\$ModId"
 
@@ -29,4 +29,4 @@ foreach ($Item in $Items) {
 }
 
 Write-Host "Installed $ModId to $DestDir"
-Write-Host "Open 'Powertools Web' from the sidebar or side pane '+' menu (refresh/restart Antigravity if not shown yet)."
+Write-Host "Open 'Powertools Dashboard' from the sidebar or side pane '+' menu (refresh/restart Antigravity if not shown yet)."

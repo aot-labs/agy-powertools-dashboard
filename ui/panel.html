@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Powertools Web Panel</title>
+  <title>Powertools Dashboard</title>
   <style>
     :root {
       color-scheme: light;
@@ -421,8 +421,8 @@
   </style>
 </head>
 <body>
-  <div id="ptmod-root" class="ptmod-web-panel-shell" data-agy-ext-root="agy-powertools-mods-web-panel">
-    <div class="ptmod-web-panel-empty">Đang kết nối tới Powertools Web Panel…</div>
+  <div id="ptmod-root" class="ptmod-web-panel-shell" data-agy-ext-root="agy-powertools-dashboard">
+    <div class="ptmod-web-panel-empty">Đang kết nối tới Powertools Dashboard…</div>
   </div>
   <div id="ptmod-toast" class="ptmod-web-panel-toast" hidden></div>
 
@@ -1200,7 +1200,7 @@
 
           el('div', { class: 'ptmod-web-panel-group' },
             el('div', { class: 'ptmod-web-panel-group-title' },
-              el('span', { text: 'Tùy chọn riêng của Powertools Web Panel' }),
+              el('span', { text: 'Tùy chọn riêng của Powertools Dashboard' }),
               el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-ok', text: 'Ghi riêng preferences.json' })
             ),
             prefSelectRow('defaultTab', 'Tab mặc định khi mở', 'Chọn tab hiển thị đầu tiên khi mở từ sidebar hoặc menu +.', [
@@ -1218,7 +1218,7 @@
               ['30d', '30 ngày'],
               ['all', 'Tất cả']
             ]),
-            prefSelectRow('currency', 'Ghi đè đơn vị tiền tệ', 'Chỉ áp dụng cho bảng Powertools Web này.', [
+            prefSelectRow('currency', 'Ghi đè đơn vị tiền tệ', 'Chỉ áp dụng cho Powertools Dashboard này.', [
               ['', 'Theo Agy Powertools'],
               ['USD', 'USD ($)'],
               ['VND', 'VND (₫)'],
@@ -1309,7 +1309,7 @@
 
           const header = el('div', { class: 'ptmod-web-panel-header' },
             el('div', { class: 'ptmod-web-panel-brand' },
-              el('span', { class: 'ptmod-web-panel-brand-title', text: 'Powertools Web Panel' }),
+              el('span', { class: 'ptmod-web-panel-brand-title', text: 'Powertools Dashboard' }),
               sidecarBadge,
               el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-info', text: 'MCP App · Read-only' })
             ),
@@ -1367,7 +1367,7 @@
           state.connected = false;
           state.loading = false;
           state.phase = '';
-          state.error = 'Vui lòng mở bảng này từ Antigravity (Powertools Web).';
+          state.error = 'Vui lòng mở bảng này từ Antigravity (Powertools Dashboard).';
           render();
           return;
         }
@@ -1378,7 +1378,7 @@
         try {
           const initRes = await rpcRequest('ui/initialize', {
             appCapabilities: {},
-            appInfo: { name: 'Powertools Web Panel', version: '1.0.0' },
+            appInfo: { name: 'Powertools Dashboard', version: '1.0.0' },
             protocolVersion: '2026-01-26'
           }, 8000);
           state.connected = true;

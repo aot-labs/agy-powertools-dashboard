@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-MOD_ID="agy-powertools-mods-web-panel"
+MOD_ID="agy-powertools-dashboard"
 PLUGIN_DIR="${HOME}/.gemini/config/plugins/${MOD_ID}"
 DATA_DIR="${HOME}/.gemini/antigravity/plugin_data/${MOD_ID}"
 KEEP_DATA=0

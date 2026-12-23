@@ -12,7 +12,7 @@ import {
 } from './data.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const MOD_ID = 'agy-powertools-mods-web-panel';
+const MOD_ID = 'agy-powertools-dashboard';
 const PANEL_URI = `ui://${MOD_ID}/panel.html`;
 const PANEL_MIME = 'text/html;profile=mcp-app';
 const SERVER_INFO = { name: `${MOD_ID}_panel`, version: '1.0.0' };
@@ -30,8 +30,8 @@ const OPEN_PANEL_META = {
   ui: { resourceUri: PANEL_URI },
   'com.google.antigravity/ui': {
     entrypoints: [
-      { type: 'aux_pane', title: 'Powertools Web' },
-      { type: 'global', title: 'Powertools Web' }
+      { type: 'aux_pane', title: 'Powertools Dashboard' },
+      { type: 'global', title: 'Powertools Dashboard' }
     ]
   }
 };
@@ -43,9 +43,9 @@ const APP_ONLY_META = {
 const TOOLS = [
   {
     name: 'open_panel',
-    title: 'Powertools Web',
+    title: 'Powertools Dashboard',
     description:
-      'Mở bảng điều khiển Powertools Web Panel (MCP App companion cho Agy Powertools) để xem thống kê usage, đường tiêu thụ quota, lịch sử request và cấu hình Powertools ở chế độ chỉ đọc.',
+      'Mở bảng điều khiển Powertools Dashboard (MCP App cho Agy Powertools) để xem thống kê usage, đường tiêu thụ quota, lịch sử request và cấu hình Powertools ở chế độ chỉ đọc.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -116,7 +116,7 @@ const TOOLS = [
   {
     name: 'app_get_config',
     title: 'Powertools Config & Preferences',
-    description: 'Trả về tùy chọn riêng của Powertools Web và bản đọc-chỉ settings.json + metadata ai-providers.json.',
+    description: 'Trả về tùy chọn riêng của Powertools Dashboard và bản đọc-chỉ settings.json + metadata ai-providers.json.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -127,8 +127,8 @@ const TOOLS = [
   },
   {
     name: 'app_update_preferences',
-    title: 'Update Powertools Web Preferences',
-    description: 'Lưu tùy chọn hiển thị riêng vào plugin_data/agy-powertools-mods-web-panel/preferences.json (không sửa Agy Powertools).',
+    title: 'Update Powertools Dashboard Preferences',
+    description: 'Lưu tùy chọn hiển thị riêng vào plugin_data/agy-powertools-dashboard/preferences.json (không sửa Agy Powertools).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -164,7 +164,7 @@ function sendError(id, code, message) {
 
 function formatOverviewSummary(data) {
   const k = data.kpis;
-  return `Powertools Web Panel sẵn sàng (range=${data.range}, requests=${k.totalRequests}, tokens=${k.totalTokens}, cacheHit=${k.cacheHitPercent}%, costUsd=$${k.costUsd.toFixed(2)}).`;
+  return `Powertools Dashboard sẵn sàng (range=${data.range}, requests=${k.totalRequests}, tokens=${k.totalTokens}, cacheHit=${k.cacheHitPercent}%, costUsd=$${k.costUsd.toFixed(2)}).`;
 }
 
 function handleToolCall(params) {
@@ -248,7 +248,7 @@ function handleToolCall(params) {
         content: [
           {
             type: 'text',
-            text: `Đã lưu ${result.updatedKeys.length} tùy chọn riêng của Powertools Web.`
+            text: `Đã lưu ${result.updatedKeys.length} tùy chọn riêng của Powertools Dashboard.`
           }
         ],
         structuredContent: result
@@ -300,7 +300,7 @@ function dispatchMessage(msg) {
         resources: [
           {
             uri: PANEL_URI,
-            name: 'Powertools Web Panel',
+            name: 'Powertools Dashboard',
             description: 'Giao diện web (MCP App) chỉ đọc cho thống kê, quota, lịch sử request và cấu hình Agy Powertools.',
             mimeType: PANEL_MIME,
             _meta: PANEL_RESOURCE_META

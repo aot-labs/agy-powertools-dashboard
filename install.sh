@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-MOD_ID="agy-powertools-mods-web-panel"
+MOD_ID="agy-powertools-dashboard"
 SRC_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
 DEST_DIR="${HOME}/.gemini/config/plugins/${MOD_ID}"
 
@@ -23,4 +23,4 @@ for item in plugin.json mcp_config.json README.md LICENSE assets server ui; do
 done
 
 echo "Installed ${MOD_ID} to ${DEST_DIR}"
-echo "Open 'Powertools Web' from the sidebar or side pane '+' menu (refresh/restart Antigravity if not shown yet)."
+echo "Open 'Powertools Dashboard' from the sidebar or side pane '+' menu (refresh/restart Antigravity if not shown yet)."

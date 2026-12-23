@@ -4,7 +4,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
-$ModId = 'agy-powertools-mods-web-panel'
+$ModId = 'agy-powertools-dashboard'
 $PluginDir = Join-Path $HOME ".gemini\config\plugins\$ModId"
 $DataDir = Join-Path $HOME ".gemini\antigravity\plugin_data\$ModId"
 
