@@ -426,7 +426,7 @@
   </div>
   <div id="ptmod-toast" class="ptmod-web-panel-toast" hidden></div>
 
-  <script>
+  <script type="module">
     (() => {
       const SVG_NS = 'http://www.w3.org/2000/svg';
       const state = {
@@ -448,13 +448,35 @@
         configSearch: '',
         compactTable: false,
         loading: false,
+        connected: false,
+        phase: 'Đang khởi tạo…',
+        trace: [],
         error: ''
       };
 
-      let nextId = 1;
+      let nextId = 0;
       const pending = new Map();
-      let gotInitialToolResult = false;
       let toastTimer = null;
+
+      function pushTrace(entry) {
+        state.trace.push(String(entry));
+        if (state.trace.length > 12) state.trace.shift();
+      }
+
+      window.addEventListener('error', ev => {
+        state.loading = false;
+        state.phase = '';
+        state.error = (ev && ev.message) || 'Lỗi JS không xác định';
+        render();
+      });
+
+      window.addEventListener('unhandledrejection', ev => {
+        const reason = ev && ev.reason;
+        state.loading = false;
+        state.phase = '';
+        state.error = (reason && reason.message) ? reason.message : String(reason || 'Unhandled rejection');
+        render();
+      });
 
       function appendChild(parent, child) {
         if (child === null || child === undefined || child === false) return;
@@ -528,15 +550,17 @@
         window.parent.postMessage(msg, '*');
       }
 
-      function rpcRequest(method, params) {
+      function rpcRequest(method, params, timeoutMs = 25000) {
         const id = nextId++;
+        pushTrace('tx:' + method);
         return new Promise((resolve, reject) => {
           const timer = setTimeout(() => {
             if (pending.has(id)) {
               pending.delete(id);
+              pushTrace('timeout:' + method);
               reject(new Error('Hết thời gian chờ phản hồi từ host (' + method + ')'));
             }
-          }, 25000);
+          }, timeoutMs);
           pending.set(id, { resolve, reject, timer });
           postToHost({ jsonrpc: '2.0', id, method, params });
         });
@@ -571,6 +595,7 @@
           if (p) {
             clearTimeout(p.timer);
             pending.delete(msg.id);
+            pushTrace(msg.error ? 'rx:err#' + msg.id : 'rx:ok#' + msg.id);
             if (msg.error) p.reject(new Error(msg.error.message || 'RPC error'));
             else p.resolve(msg.result);
           }
@@ -578,16 +603,19 @@
         }
 
         if (msg.method === 'ping' && Object.hasOwn(msg, 'id')) {
+          pushTrace('rx:ping');
           postToHost({ jsonrpc: '2.0', id: msg.id, result: {} });
           return;
         }
 
         if (msg.method === 'ui/notifications/host-context-changed') {
+          pushTrace('rx:host-ctx');
           applyHostContext(msg.params);
           return;
         }
 
         if (msg.method === 'ui/notifications/tool-input') {
+          pushTrace('rx:tool-input');
           const args = msg.params && msg.params.arguments;
           if (args && args.tab) state.tab = args.tab;
           if (args && args.range) state.range = args.range;
@@ -595,18 +623,30 @@
         }
 
         if (msg.method === 'ui/notifications/tool-result') {
-          gotInitialToolResult = true;
+          pushTrace('rx:tool-result');
           const sc = msg.params && msg.params.structuredContent;
           if (sc && sc.overview) {
             state.overview = sc.overview;
             if (sc.overview.range) state.range = sc.overview.range;
             if (sc.overview.preferences) state.compactTable = Boolean(sc.overview.preferences.compactTable);
             if (sc.initialTab) state.tab = sc.initialTab;
+            state.loading = false;
+            state.phase = '';
             state.error = '';
             render();
             if (state.tab === 'quota') loadQuota();
             else if (state.tab === 'requests') loadRequests();
             else if (state.tab === 'config') loadConfig();
+          } else if (sc && sc.kpis) {
+            state.overview = sc;
+            if (sc.range) state.range = sc.range;
+            if (sc.preferences) state.compactTable = Boolean(sc.preferences.compactTable);
+            state.loading = false;
+            state.phase = '';
+            state.error = '';
+            render();
+          } else if (state.connected && !state.overview && !state.loading) {
+            loadOverview();
           }
         }
       });
@@ -677,6 +717,7 @@
 
       async function loadOverview() {
         state.loading = true;
+        state.phase = 'Đã kết nối host, đang tải dữ liệu Powertools…';
         state.error = '';
         render();
         try {
@@ -687,7 +728,9 @@
           });
           state.overview = data;
           if (data && data.preferences) state.compactTable = Boolean(data.preferences.compactTable);
+          state.phase = '';
         } catch (err) {
+          state.phase = '';
           state.error = err.message;
         } finally {
           state.loading = false;
@@ -819,7 +862,7 @@
 
       function renderOverview() {
         const d = state.overview;
-        if (!d) return el('div', { class: 'ptmod-web-panel-empty', text: state.loading ? 'Đang tải dữ liệu tổng quan…' : 'Chưa có dữ liệu.' });
+        if (!d) return el('div', { class: 'ptmod-web-panel-empty', text: state.phase || (state.loading ? 'Đang tải dữ liệu tổng quan…' : 'Chưa có dữ liệu.') });
         const k = d.kpis;
         const tblCls = 'ptmod-web-panel-table' + (state.compactTable ? ' is-compact' : '');
         const ranges = [
@@ -1292,7 +1335,17 @@
           frag.appendChild(header);
           frag.appendChild(tabBar);
           if (state.error) {
-            frag.appendChild(el('div', { class: 'ptmod-web-panel-notice is-err', text: 'Lỗi: ' + state.error }));
+            frag.appendChild(el('div', {
+              class: 'ptmod-web-panel-notice is-err',
+              style: 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;'
+            },
+              el('span', { text: 'Lỗi: ' + state.error }),
+              el('button', {
+                class: 'ptmod-web-panel-btn ptmod-web-panel-btn-sm',
+                text: 'Thử lại',
+                onclick: () => (state.connected ? refreshCurrent() : bootstrap())
+              })
+            ));
           }
           if (state.tab === 'overview') appendChild(frag, renderOverview());
           else if (state.tab === 'quota') appendChild(frag, renderQuota());
@@ -1310,26 +1363,46 @@
       }
 
       async function bootstrap() {
+        if (window.parent === window) {
+          state.connected = false;
+          state.loading = false;
+          state.phase = '';
+          state.error = 'Vui lòng mở bảng này từ Antigravity (Powertools Web).';
+          render();
+          return;
+        }
+        state.loading = true;
+        state.phase = 'Đang bắt tay với Antigravity host…';
+        state.error = '';
+        render();
         try {
           const initRes = await rpcRequest('ui/initialize', {
-            protocolVersion: '2026-01-26',
+            appCapabilities: {},
             appInfo: { name: 'Powertools Web Panel', version: '1.0.0' },
-            appCapabilities: {}
-          });
+            protocolVersion: '2026-01-26'
+          }, 8000);
+          state.connected = true;
           if (initRes && initRes.hostContext) applyHostContext(initRes.hostContext);
-          postToHost({ jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {} });
+          pushTrace('tx:initialized');
+          postToHost({ jsonrpc: '2.0', method: 'ui/notifications/initialized' });
 
           if (typeof ResizeObserver === 'function') {
             new ResizeObserver(() => requestAnimationFrame(sendSize)).observe(document.documentElement);
           }
 
-          setTimeout(() => {
-            if (!gotInitialToolResult && !state.overview) {
-              loadOverview();
-            }
-          }, 350);
+          state.phase = 'Đã kết nối host, đang chờ dữ liệu Powertools…';
+          render();
+
+          await new Promise(resolve => setTimeout(resolve, 60));
+          if (!state.overview && !state.error) {
+            await loadOverview();
+          }
         } catch (err) {
-          state.error = err.message;
+          state.connected = false;
+          state.loading = false;
+          state.phase = '';
+          const trace = state.trace.length ? ' [' + state.trace.join(' → ') + ']' : '';
+          state.error = (err && err.message ? err.message : String(err)) + trace;
           render();
         }
       }

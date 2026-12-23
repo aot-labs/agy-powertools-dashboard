@@ -38,7 +38,7 @@ jobs:
             for (const token of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'eval(', 'new Function']) {
               assert(!html.includes(token), 'Forbidden token found in ui/panel.html: ' + token);
             }
-            const m = html.match(/<script>([\s\S]*?)<\/script>/);
+            const m = html.match(/<script(?:\s+type="module")?>([\s\S]*?)<\/script>/);
             assert(m, 'Inline script missing in ui/panel.html');
             new Function(m[1]);
 
@@ -124,7 +124,7 @@ jobs:
                     })));
                   } else if (msg.method === 'ui/notifications/initialized') {
                     queueMicrotask(() => messageHandlers.forEach(fn => fn({
-                      data: { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: r5.result }
+                      data: { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: { content: [{ type: 'text', text: 'ok' }] } }
                     })));
                   } else if (msg.method === 'tools/call') {
                     const name = msg.params.name;
