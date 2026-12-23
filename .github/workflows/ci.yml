@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate manifests, UI safety, and MCP stdio smoke test
+        run: |
+          node --input-type=module -e "
+            import assert from 'node:assert/strict';
+            import fs from 'node:fs';
+            import os from 'node:os';
+            import path from 'node:path';
+            import { spawn } from 'node:child_process';
+
+            const pluginRaw = fs.readFileSync('plugin.json', 'utf8');
+            assert(Buffer.byteLength(pluginRaw) < 32 * 1024, 'plugin.json must be < 32 KiB');
+            const pluginJson = JSON.parse(pluginRaw);
+            assert.match(pluginJson.name, /^agy-powertools-mods-[a-z0-9][a-z0-9-]{0,47}$/);
+
+            const mcpJson = JSON.parse(fs.readFileSync('mcp_config.json', 'utf8'));
+            assert(mcpJson.mcpServers && mcpJson.mcpServers.panel, 'mcp_config.json must define panel server');
+
+            const html = fs.readFileSync('ui/panel.html', 'utf8');
+            for (const token of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'eval(', 'new Function']) {
+              assert(!html.includes(token), 'Forbidden token found in ui/panel.html: ' + token);
+            }
+            const m = html.match(/<script>([\s\S]*?)<\/script>/);
+            assert(m, 'Inline script missing in ui/panel.html');
+            new Function(m[1]);
+
+            const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'ptmod-ci-'));
+            const tmpOwn = path.join(tmpRoot, 'own');
+            const tmpPt = path.join(tmpRoot, 'pt');
+            fs.mkdirSync(tmpOwn, { recursive: true });
+            fs.mkdirSync(tmpPt, { recursive: true });
+
+            const child = spawn(process.execPath, ['server/index.mjs', '--data-dir=' + tmpOwn], {
+              env: { ...process.env, AGY_POWERTOOLS_DATA_DIR: tmpPt },
+              stdio: ['pipe', 'pipe', 'pipe']
+            });
+            let buf = '';
+            let stderr = '';
+            const responses = new Map();
+            child.stdout.setEncoding('utf8').on('data', chunk => {
+              buf += chunk;
+              const lines = buf.split(/\r?\n/);
+              buf = lines.pop() || '';
+              for (const line of lines) {
+                if (!line.trim()) continue;
+                const msg = JSON.parse(line);
+                if (Object.hasOwn(msg, 'id')) responses.set(msg.id, msg);
+              }
+            });
+            child.stderr.setEncoding('utf8').on('data', c => { stderr += c; });
+
+            const send = (id, method, params) => child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+            const waitFor = async id => {
+              const end = Date.now() + 10000;
+              while (Date.now() < end) {
+                if (responses.has(id)) return responses.get(id);
+                await new Promise(r => setTimeout(r, 20));
+              }
+              throw new Error('Timeout waiting for id ' + id + ' stderr=' + stderr);
+            };
+
+            send(1, 'initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'ci', version: '1.0' } });
+            send(2, 'resources/list', {});
+            send(3, 'resources/read', { uri: 'ui://agy-powertools-mods-web-panel/panel.html' });
+            send(4, 'tools/list', {});
+            send(5, 'tools/call', { name: 'open_powertools_web_panel', arguments: {} });
+            send(6, 'tools/call', { name: 'app_update_preferences', arguments: { patch: { currency: 'VND', compactTable: true } } });
+
+            const [r1, r2, r3, r4, r5, r6] = await Promise.all([1, 2, 3, 4, 5, 6].map(waitFor));
+            assert(r1.result.capabilities.tools && r1.result.capabilities.resources);
+            assert.equal(r2.result.resources[0].mimeType, 'text/html;profile=mcp-app');
+            assert(r3.result.contents[0].text.length > 1000);
+            const openTool = r4.result.tools.find(t => t.name === 'open_powertools_web_panel');
+            assert.equal(openTool._meta.ui.resourceUri, 'ui://agy-powertools-mods-web-panel/panel.html');
+            assert(!r5.result.isError);
+            assert(!r6.result.isError);
+            assert(fs.existsSync(path.join(tmpOwn, 'preferences.json')));
+            assert.equal(stderr, '');
+
+            child.stdin.end();
+            fs.rmSync(tmpRoot, { recursive: true, force: true });
+            console.log('CI checks passed');
+          "

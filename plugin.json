@@ -1,0 +1,15 @@
+{
+  "name": "agy-powertools-mods-web-panel",
+  "displayName": "Powertools Web Panel",
+  "version": "1.0.0",
+  "author": "aot-labs",
+  "homepage": "https://github.com/aot-labs/agy-powertools-mods-web-panel",
+  "repository": "https://github.com/aot-labs/agy-powertools-mods-web-panel",
+  "description": "MCP App companion panel for Agy Powertools — read-only usage analytics, quota burn curves, request history, and Powertools config inspector for Antigravity Web and side pane.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Mở bảng điều khiển Powertools Web Panel",
+    "Xem thống kê token, cache hit và chi phí tuần này từ Powertools",
+    "Kiểm tra quota tài khoản và lịch sử request gần đây"
+  ]
+}

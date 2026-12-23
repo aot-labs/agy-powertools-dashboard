@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Powertools Web Panel</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ptmod-web-panel-bg: var(--color-background-primary, var(--background, #ffffff));
+      --ptmod-web-panel-bg-2: var(--color-background-secondary, var(--card, #f6f8fa));
+      --ptmod-web-panel-bg-3: var(--color-background-tertiary, var(--secondary, #eef2f6));
+      --ptmod-web-panel-text: var(--color-text-primary, var(--foreground, #1f2328));
+      --ptmod-web-panel-text-2: var(--color-text-secondary, var(--muted-foreground, #59636e));
+      --ptmod-web-panel-text-3: var(--color-text-tertiary, var(--muted-foreground, #818b98));
+      --ptmod-web-panel-border: var(--color-border-primary, var(--border, #d1d9e0));
+      --ptmod-web-panel-border-2: var(--color-border-secondary, var(--border, #e3e8ee));
+      --ptmod-web-panel-accent: var(--primary, #2563eb);
+      --ptmod-web-panel-accent-soft: var(--color-background-info, rgba(37, 99, 235, 0.12));
+      --ptmod-web-panel-accent-text: var(--color-text-info, #1d4ed8);
+      --ptmod-web-panel-ok: var(--color-text-success, var(--success, #1a7f37));
+      --ptmod-web-panel-ok-bg: var(--color-background-success, rgba(26, 127, 55, 0.12));
+      --ptmod-web-panel-warn: var(--color-text-warning, var(--warning, #9a6700));
+      --ptmod-web-panel-warn-bg: var(--color-background-warning, rgba(154, 103, 0, 0.14));
+      --ptmod-web-panel-err: var(--color-text-danger, var(--error, #cf222e));
+      --ptmod-web-panel-err-bg: var(--color-background-danger, rgba(207, 34, 46, 0.12));
+      --ptmod-web-panel-fw-normal: var(--agy-fw-normal, 400);
+      --ptmod-web-panel-fw-med: var(--agy-fw-medium, 500);
+      --ptmod-web-panel-fw-semi: var(--agy-fw-semibold, 600);
+      --ptmod-web-panel-radius: 10px;
+      --ptmod-web-panel-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ptmod-web-panel-sans: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    }
+    :root[data-theme="dark"], :root.dark {
+      color-scheme: dark;
+      --ptmod-web-panel-bg: var(--color-background-primary, var(--background, #0d1117));
+      --ptmod-web-panel-bg-2: var(--color-background-secondary, var(--card, #161b22));
+      --ptmod-web-panel-bg-3: var(--color-background-tertiary, var(--secondary, #21262d));
+      --ptmod-web-panel-text: var(--color-text-primary, var(--foreground, #e6edf3));
+      --ptmod-web-panel-text-2: var(--color-text-secondary, var(--muted-foreground, #9198a1));
+      --ptmod-web-panel-text-3: var(--color-text-tertiary, var(--muted-foreground, #6e7681));
+      --ptmod-web-panel-border: var(--color-border-primary, var(--border, #30363d));
+      --ptmod-web-panel-border-2: var(--color-border-secondary, var(--border, #262c36));
+      --ptmod-web-panel-accent: var(--primary, #3b82f6);
+      --ptmod-web-panel-accent-soft: var(--color-background-info, rgba(59, 130, 246, 0.16));
+      --ptmod-web-panel-accent-text: var(--color-text-info, #60a5fa);
+      --ptmod-web-panel-ok: var(--color-text-success, var(--success, #3fb950));
+      --ptmod-web-panel-ok-bg: var(--color-background-success, rgba(63, 185, 80, 0.15));
+      --ptmod-web-panel-warn: var(--color-text-warning, var(--warning, #d29922));
+      --ptmod-web-panel-warn-bg: var(--color-background-warning, rgba(210, 153, 34, 0.16));
+      --ptmod-web-panel-err: var(--color-text-danger, var(--error, #f85149));
+      --ptmod-web-panel-err-bg: var(--color-background-danger, rgba(248, 81, 73, 0.16));
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --ptmod-web-panel-bg: var(--color-background-primary, var(--background, #0d1117));
+        --ptmod-web-panel-bg-2: var(--color-background-secondary, var(--card, #161b22));
+        --ptmod-web-panel-bg-3: var(--color-background-tertiary, var(--secondary, #21262d));
+        --ptmod-web-panel-text: var(--color-text-primary, var(--foreground, #e6edf3));
+        --ptmod-web-panel-text-2: var(--color-text-secondary, var(--muted-foreground, #9198a1));
+        --ptmod-web-panel-text-3: var(--color-text-tertiary, var(--muted-foreground, #6e7681));
+        --ptmod-web-panel-border: var(--color-border-primary, var(--border, #30363d));
+        --ptmod-web-panel-border-2: var(--color-border-secondary, var(--border, #262c36));
+        --ptmod-web-panel-accent: var(--primary, #3b82f6);
+        --ptmod-web-panel-accent-soft: var(--color-background-info, rgba(59, 130, 246, 0.16));
+        --ptmod-web-panel-accent-text: var(--color-text-info, #60a5fa);
+        --ptmod-web-panel-ok: var(--color-text-success, var(--success, #3fb950));
+        --ptmod-web-panel-ok-bg: var(--color-background-success, rgba(63, 185, 80, 0.15));
+        --ptmod-web-panel-warn: var(--color-text-warning, var(--warning, #d29922));
+        --ptmod-web-panel-warn-bg: var(--color-background-warning, rgba(210, 153, 34, 0.16));
+        --ptmod-web-panel-err: var(--color-text-danger, var(--error, #f85149));
+        --ptmod-web-panel-err-bg: var(--color-background-danger, rgba(248, 81, 73, 0.16));
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ptmod-web-panel-bg);
+      color: var(--ptmod-web-panel-text);
+      font-family: var(--ptmod-web-panel-sans);
+      font-weight: var(--ptmod-web-panel-fw-normal);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .ptmod-web-panel-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ptmod-web-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border: 1px solid var(--ptmod-web-panel-border);
+      border-radius: var(--ptmod-web-panel-radius);
+      background: var(--ptmod-web-panel-bg-2);
+    }
+    .ptmod-web-panel-brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+    .ptmod-web-panel-brand-title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
+    .ptmod-web-panel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: var(--ptmod-web-panel-fw-semi);
+      border: 1px solid var(--ptmod-web-panel-border-2);
+      background: var(--ptmod-web-panel-bg);
+      color: var(--ptmod-web-panel-text-2);
+      white-space: nowrap;
+    }
+    .ptmod-web-panel-pill-ok { background: var(--ptmod-web-panel-ok-bg); color: var(--ptmod-web-panel-ok); border-color: transparent; }
+    .ptmod-web-panel-pill-warn { background: var(--ptmod-web-panel-warn-bg); color: var(--ptmod-web-panel-warn); border-color: transparent; }
+    .ptmod-web-panel-pill-err { background: var(--ptmod-web-panel-err-bg); color: var(--ptmod-web-panel-err); border-color: transparent; }
+    .ptmod-web-panel-pill-info { background: var(--ptmod-web-panel-accent-soft); color: var(--ptmod-web-panel-accent-text); border-color: transparent; }
+    .ptmod-web-panel-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .ptmod-web-panel-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ptmod-web-panel-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--ptmod-web-panel-border); overflow-x: auto; }
+    .ptmod-web-panel-tab {
+      border: none;
+      background: transparent;
+      color: var(--ptmod-web-panel-text-2);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: var(--ptmod-web-panel-fw-semi);
+      padding: 8px 12px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ptmod-web-panel-tab:hover { color: var(--ptmod-web-panel-text); }
+    .ptmod-web-panel-tab.is-active { color: var(--ptmod-web-panel-text); border-bottom-color: var(--ptmod-web-panel-accent); }
+    .ptmod-web-panel-btn {
+      border: 1px solid var(--ptmod-web-panel-border);
+      background: var(--ptmod-web-panel-bg);
+      color: var(--ptmod-web-panel-text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: var(--ptmod-web-panel-fw-semi);
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .ptmod-web-panel-btn:hover:not(:disabled) { background: var(--ptmod-web-panel-bg-3); }
+    .ptmod-web-panel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ptmod-web-panel-btn-sm { padding: 3px 8px; font-size: 11.5px; }
+    .ptmod-web-panel-btn-primary { background: var(--ptmod-web-panel-accent); color: #fff; border-color: transparent; }
+    .ptmod-web-panel-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+    .ptmod-web-panel-segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      border-radius: 8px;
+      padding: 2px;
+      background: var(--ptmod-web-panel-bg-3);
+      border: 1px solid var(--ptmod-web-panel-border);
+      gap: 1px;
+    }
+    .ptmod-web-panel-seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ptmod-web-panel-text-2);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: var(--ptmod-web-panel-fw-semi);
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ptmod-web-panel-seg-btn.is-active {
+      background: var(--ptmod-web-panel-bg);
+      color: var(--ptmod-web-panel-text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .ptmod-web-panel-select, .ptmod-web-panel-input {
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--ptmod-web-panel-border);
+      background: var(--ptmod-web-panel-bg);
+      color: var(--ptmod-web-panel-text);
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .ptmod-web-panel-input { min-width: 180px; }
+    .ptmod-web-panel-quota-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; }
+    .ptmod-web-panel-quota-mini {
+      padding: 8px 10px;
+      border: 1px solid var(--ptmod-web-panel-border);
+      border-radius: 9px;
+      background: var(--ptmod-web-panel-bg-2);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .ptmod-web-panel-quota-mini:hover { border-color: var(--ptmod-web-panel-accent); }
+    .ptmod-web-panel-quota-mini-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; }
+    .ptmod-web-panel-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .ptmod-web-panel-kpi-card {
+      padding: 11px 12px;
+      border: 1px solid var(--ptmod-web-panel-border);
+      border-radius: var(--ptmod-web-panel-radius);
+      background: var(--ptmod-web-panel-bg-2);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .ptmod-web-panel-kpi-label { font-size: 11.5px; font-weight: var(--ptmod-web-panel-fw-semi); color: var(--ptmod-web-panel-text-2); }
+    .ptmod-web-panel-kpi-val { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .ptmod-web-panel-kpi-sub { font-size: 11px; color: var(--ptmod-web-panel-text-2); font-variant-numeric: tabular-nums; }
+    .ptmod-web-panel-card {
+      padding: 12px;
+      border: 1px solid var(--ptmod-web-panel-border);
+      border-radius: var(--ptmod-web-panel-radius);
+      background: var(--ptmod-web-panel-bg-2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .ptmod-web-panel-card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ptmod-web-panel-card-title { font-weight: 700; font-size: 13px; }
+    .ptmod-web-panel-muted { color: var(--ptmod-web-panel-text-2); font-size: 11.5px; }
+    .ptmod-web-panel-mono { font-family: var(--ptmod-web-panel-mono); font-size: 11.5px; }
+    .ptmod-web-panel-bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ptmod-web-panel-bg-3);
+      overflow: hidden;
+      border: 1px solid var(--ptmod-web-panel-border-2);
+    }
+    .ptmod-web-panel-bar-fill { height: 100%; border-radius: 999px; background: var(--ptmod-web-panel-accent); }
+    .ptmod-web-panel-bar-fill.is-ok { background: var(--ptmod-web-panel-ok); }
+    .ptmod-web-panel-bar-fill.is-warn { background: var(--ptmod-web-panel-warn); }
+    .ptmod-web-panel-bar-fill.is-err { background: var(--ptmod-web-panel-err); }
+    .ptmod-web-panel-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 136px;
+      padding: 10px 8px 4px;
+      border: 1px solid var(--ptmod-web-panel-border);
+      border-radius: 8px;
+      background: var(--ptmod-web-panel-bg);
+      overflow-x: auto;
+    }
+    .ptmod-web-panel-chart-col {
+      flex: 1 1 0;
+      min-width: 18px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .ptmod-web-panel-chart-bar-wrap { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+    .ptmod-web-panel-chart-bar {
+      width: 70%;
+      max-width: 24px;
+      min-height: 2px;
+      border-radius: 4px 4px 0 0;
+      background: var(--ptmod-web-panel-accent);
+      opacity: 0.88;
+    }
+    .ptmod-web-panel-chart-lbl { font-size: 9.5px; color: var(--ptmod-web-panel-text-3); font-family: var(--ptmod-web-panel-mono); white-space: nowrap; }
+    .ptmod-web-panel-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--ptmod-web-panel-border);
+      border-radius: 8px;
+      background: var(--ptmod-web-panel-bg);
+    }
+    .ptmod-web-panel-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .ptmod-web-panel-table th, .ptmod-web-panel-table td {
+      padding: 7px 9px;
+      text-align: left;
+      border-bottom: 1px solid var(--ptmod-web-panel-border-2);
+      white-space: nowrap;
+    }
+    .ptmod-web-panel-table.is-compact th, .ptmod-web-panel-table.is-compact td { padding: 4px 7px; font-size: 11.5px; }
+    .ptmod-web-panel-table th {
+      font-size: 11px;
+      font-weight: var(--ptmod-web-panel-fw-semi);
+      color: var(--ptmod-web-panel-text-2);
+      background: var(--ptmod-web-panel-bg-3);
+      position: sticky;
+      top: 0;
+    }
+    .ptmod-web-panel-table tbody tr:last-child td { border-bottom: none; }
+    .ptmod-web-panel-table tbody tr.is-clickable { cursor: pointer; }
+    .ptmod-web-panel-table tbody tr.is-clickable:hover { background: var(--ptmod-web-panel-bg-2); }
+    .ptmod-web-panel-num { text-align: right; font-variant-numeric: tabular-nums; }
+    .ptmod-web-panel-share { display: flex; align-items: center; gap: 6px; min-width: 96px; }
+    .ptmod-web-panel-share .ptmod-web-panel-bar-track { flex: 1; min-width: 44px; }
+    .ptmod-web-panel-two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .ptmod-web-panel-detail-row td { white-space: normal; background: var(--ptmod-web-panel-bg-2); padding: 10px 12px; }
+    .ptmod-web-panel-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; font-size: 11.5px; }
+    .ptmod-web-panel-detail-k { color: var(--ptmod-web-panel-text-2); font-size: 10.5px; }
+    .ptmod-web-panel-detail-v { font-family: var(--ptmod-web-panel-mono); word-break: break-all; }
+    .ptmod-web-panel-svg-box {
+      width: 100%;
+      height: 110px;
+      display: block;
+      border: 1px solid var(--ptmod-web-panel-border);
+      border-radius: 8px;
+      background: var(--ptmod-web-panel-bg);
+    }
+    .ptmod-web-panel-group {
+      border: 1px solid var(--ptmod-web-panel-border);
+      border-radius: var(--ptmod-web-panel-radius);
+      background: var(--ptmod-web-panel-bg-2);
+      overflow: hidden;
+    }
+    .ptmod-web-panel-group-title {
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 12.5px;
+      background: var(--ptmod-web-panel-bg-3);
+      border-bottom: 1px solid var(--ptmod-web-panel-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ptmod-web-panel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--ptmod-web-panel-border-2);
+    }
+    .ptmod-web-panel-row:last-child { border-bottom: none; }
+    .ptmod-web-panel-row-info { min-width: 0; flex: 1; }
+    .ptmod-web-panel-row-name { font-weight: var(--ptmod-web-panel-fw-semi); font-size: 12.5px; }
+    .ptmod-web-panel-row-desc { font-size: 11px; color: var(--ptmod-web-panel-text-2); }
+    .ptmod-web-panel-switch { position: relative; width: 38px; height: 22px; display: inline-block; flex-shrink: 0; }
+    .ptmod-web-panel-switch input { opacity: 0; width: 0; height: 0; }
+    .ptmod-web-panel-slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: var(--ptmod-web-panel-bg-3);
+      border: 1px solid var(--ptmod-web-panel-border);
+      border-radius: 999px;
+      transition: background 0.15s;
+    }
+    .ptmod-web-panel-slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: var(--ptmod-web-panel-text-2);
+      transition: transform 0.15s, background 0.15s;
+    }
+    .ptmod-web-panel-switch input:checked + .ptmod-web-panel-slider {
+      background: var(--ptmod-web-panel-accent);
+      border-color: var(--ptmod-web-panel-accent);
+    }
+    .ptmod-web-panel-switch input:checked + .ptmod-web-panel-slider::before {
+      transform: translateX(16px);
+      background: #fff;
+    }
+    .ptmod-web-panel-notice {
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--ptmod-web-panel-border);
+      background: var(--ptmod-web-panel-accent-soft);
+      color: var(--ptmod-web-panel-text);
+      font-size: 11.5px;
+    }
+    .ptmod-web-panel-notice.is-err {
+      background: var(--ptmod-web-panel-err-bg);
+      border-color: var(--ptmod-web-panel-err);
+      color: var(--ptmod-web-panel-err);
+    }
+    .ptmod-web-panel-empty {
+      padding: 26px 12px;
+      text-align: center;
+      border: 1px dashed var(--ptmod-web-panel-border);
+      border-radius: var(--ptmod-web-panel-radius);
+      color: var(--ptmod-web-panel-text-2);
+    }
+    .ptmod-web-panel-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ptmod-web-panel-toast {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: var(--ptmod-web-panel-fw-semi);
+      background: var(--ptmod-web-panel-text);
+      color: var(--ptmod-web-panel-bg);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      z-index: 99;
+    }
+    .ptmod-web-panel-toast.is-err { background: var(--ptmod-web-panel-err); color: #fff; }
+    @media (max-width: 680px) {
+      .ptmod-web-panel-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ptmod-web-panel-shell { padding: 10px 10px 24px; }
+      .ptmod-web-panel-input { min-width: 120px; flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ptmod-root" class="ptmod-web-panel-shell" data-agy-ext-root="agy-powertools-mods-web-panel">
+    <div class="ptmod-web-panel-empty">Đang kết nối tới Powertools Web Panel…</div>
+  </div>
+  <div id="ptmod-toast" class="ptmod-web-panel-toast" hidden></div>
+
+  <script>
+    (() => {
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const state = {
+        tab: 'overview',
+        range: 'weeklyQuota',
+        source: 'all',
+        model: 'all',
+        overview: null,
+        quota: null,
+        requests: null,
+        reqRange: '7d',
+        reqSearch: '',
+        reqModel: 'all',
+        reqSource: 'all',
+        reqStatus: 'all',
+        reqPage: 1,
+        expandedReqId: null,
+        configData: null,
+        configSearch: '',
+        compactTable: false,
+        loading: false,
+        error: ''
+      };
+
+      let nextId = 1;
+      const pending = new Map();
+      let gotInitialToolResult = false;
+      let toastTimer = null;
+
+      function appendChild(parent, child) {
+        if (child === null || child === undefined || child === false) return;
+        if (Array.isArray(child)) {
+          for (const item of child) appendChild(parent, item);
+          return;
+        }
+        if (typeof child === 'string' || typeof child === 'number') {
+          parent.appendChild(document.createTextNode(String(child)));
+        } else {
+          parent.appendChild(child);
+        }
+      }
+
+      function el(tag, attrs, ...children) {
+        const node = document.createElement(tag);
+        if (attrs && typeof attrs === 'object') {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (v === null || v === undefined || v === false) continue;
+            if (k === 'class') node.className = String(v);
+            else if (k === 'text') node.textContent = String(v);
+            else if (k === 'style') node.setAttribute('style', String(v));
+            else if (k === 'checked' || k === 'disabled' || k === 'selected') node[k] = Boolean(v);
+            else if (k === 'value') node.value = String(v);
+            else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+            else node.setAttribute(k, v === true ? '' : String(v));
+          }
+        }
+        appendChild(node, children);
+        return node;
+      }
+
+      function svgEl(tag, attrs, ...children) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs && typeof attrs === 'object') {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (v === null || v === undefined || v === false) continue;
+            node.setAttribute(k, String(v));
+          }
+        }
+        appendChild(node, children);
+        return node;
+      }
+
+      function showToast(msg, isErr = false) {
+        const node = document.getElementById('ptmod-toast');
+        if (!node) return;
+        node.textContent = msg;
+        node.className = isErr ? 'ptmod-web-panel-toast is-err' : 'ptmod-web-panel-toast';
+        node.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { node.hidden = true; }, 2400);
+      }
+
+      function applyHostContext(ctx) {
+        if (!ctx || typeof ctx !== 'object') return;
+        if (ctx.theme === 'dark' || ctx.theme === 'light') {
+          document.documentElement.setAttribute('data-theme', ctx.theme);
+        }
+        const vars = ctx.styles && ctx.styles.variables;
+        if (vars && typeof vars === 'object') {
+          for (const [k, v] of Object.entries(vars)) {
+            if (typeof v === 'string') {
+              document.documentElement.style.setProperty(k, v);
+            }
+          }
+        }
+      }
+
+      function postToHost(msg) {
+        window.parent.postMessage(msg, '*');
+      }
+
+      function rpcRequest(method, params) {
+        const id = nextId++;
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            if (pending.has(id)) {
+              pending.delete(id);
+              reject(new Error('Hết thời gian chờ phản hồi từ host (' + method + ')'));
+            }
+          }, 25000);
+          pending.set(id, { resolve, reject, timer });
+          postToHost({ jsonrpc: '2.0', id, method, params });
+        });
+      }
+
+      function callTool(name, args) {
+        return rpcRequest('tools/call', { name, arguments: args || {} }).then(res => {
+          if (res && res.isError) {
+            const msg = (res.content && res.content[0] && res.content[0].text) || 'Lỗi gọi tool';
+            throw new Error(msg);
+          }
+          return res && res.structuredContent !== undefined ? res.structuredContent : res;
+        });
+      }
+
+      function sendSize() {
+        const h = Math.ceil(document.documentElement.scrollHeight);
+        const w = Math.ceil(window.innerWidth);
+        postToHost({
+          jsonrpc: '2.0',
+          method: 'ui/notifications/size-changed',
+          params: { width: w, height: h }
+        });
+      }
+
+      window.addEventListener('message', ev => {
+        const msg = ev.data;
+        if (!msg || typeof msg !== 'object') return;
+
+        if (Object.hasOwn(msg, 'id') && !msg.method) {
+          const p = pending.get(msg.id);
+          if (p) {
+            clearTimeout(p.timer);
+            pending.delete(msg.id);
+            if (msg.error) p.reject(new Error(msg.error.message || 'RPC error'));
+            else p.resolve(msg.result);
+          }
+          return;
+        }
+
+        if (msg.method === 'ping' && Object.hasOwn(msg, 'id')) {
+          postToHost({ jsonrpc: '2.0', id: msg.id, result: {} });
+          return;
+        }
+
+        if (msg.method === 'ui/notifications/host-context-changed') {
+          applyHostContext(msg.params);
+          return;
+        }
+
+        if (msg.method === 'ui/notifications/tool-input') {
+          const args = msg.params && msg.params.arguments;
+          if (args && args.tab) state.tab = args.tab;
+          if (args && args.range) state.range = args.range;
+          return;
+        }
+
+        if (msg.method === 'ui/notifications/tool-result') {
+          gotInitialToolResult = true;
+          const sc = msg.params && msg.params.structuredContent;
+          if (sc && sc.overview) {
+            state.overview = sc.overview;
+            if (sc.overview.range) state.range = sc.overview.range;
+            if (sc.overview.preferences) state.compactTable = Boolean(sc.overview.preferences.compactTable);
+            if (sc.initialTab) state.tab = sc.initialTab;
+            state.error = '';
+            render();
+            if (state.tab === 'quota') loadQuota();
+            else if (state.tab === 'requests') loadRequests();
+            else if (state.tab === 'config') loadConfig();
+          }
+        }
+      });
+
+      function fmtNum(v) {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return '-';
+        return new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(n);
+      }
+
+      function fmtInt(v) {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return '-';
+        return Math.round(n).toLocaleString('en-US');
+      }
+
+      function fmtMoney(usd, meta) {
+        const n = Number(usd);
+        if (!Number.isFinite(n)) return '-';
+        const m = meta || { code: 'USD', symbol: '$', decimals: 2, fallback: 1 };
+        const amt = n * (m.fallback || 1);
+        const abs = Math.abs(amt);
+        const sign = amt < 0 ? '-' : '';
+        if (m.decimals === 0) {
+          if (abs === 0) return m.symbol + '0';
+          return sign + m.symbol + Math.round(abs).toLocaleString('en-US');
+        }
+        return sign + m.symbol + abs.toFixed(abs > 0 && abs < 0.01 ? 4 : 2);
+      }
+
+      function fmtTime(ms) {
+        if (!ms) return '-';
+        const d = new Date(ms);
+        if (!Number.isFinite(d.getTime())) return '-';
+        const p = x => String(x).padStart(2, '0');
+        return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+      }
+
+      function fmtCountdown(resetMs) {
+        if (!resetMs) return 'Chưa có lịch reset';
+        const diff = resetMs - Date.now();
+        if (diff <= 0) return 'Sắp reset';
+        const mins = Math.floor(diff / 60000);
+        const d = Math.floor(mins / 1440);
+        const h = Math.floor((mins % 1440) / 60);
+        const m = mins % 60;
+        if (d > 0) return `Reset sau ${d}n ${h}g`;
+        if (h > 0) return `Reset sau ${h}g ${m}p`;
+        return `Reset sau ${m}p`;
+      }
+
+      function quotaTone(pct) {
+        if (pct == null) return '';
+        if (pct <= 15) return 'err';
+        if (pct <= 40) return 'warn';
+        return 'ok';
+      }
+
+      function barTrack(pct, tone = '') {
+        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+        return el('div', { class: 'ptmod-web-panel-bar-track' },
+          el('div', {
+            class: 'ptmod-web-panel-bar-fill' + (tone ? ' is-' + tone : ''),
+            style: `width:${clamped}%`
+          })
+        );
+      }
+
+      async function loadOverview() {
+        state.loading = true;
+        state.error = '';
+        render();
+        try {
+          const data = await callTool('app_get_overview', {
+            range: state.range,
+            source: state.source,
+            model: state.model
+          });
+          state.overview = data;
+          if (data && data.preferences) state.compactTable = Boolean(data.preferences.compactTable);
+        } catch (err) {
+          state.error = err.message;
+        } finally {
+          state.loading = false;
+          render();
+        }
+      }
+
+      async function loadQuota() {
+        state.loading = true;
+        state.error = '';
+        render();
+        try {
+          state.quota = await callTool('app_get_quota', {});
+        } catch (err) {
+          state.error = err.message;
+        } finally {
+          state.loading = false;
+          render();
+        }
+      }
+
+      async function loadRequests() {
+        state.loading = true;
+        state.error = '';
+        render();
+        try {
+          state.requests = await callTool('app_get_requests', {
+            range: state.reqRange,
+            search: state.reqSearch,
+            model: state.reqModel,
+            source: state.reqSource,
+            status: state.reqStatus,
+            page: state.reqPage,
+            pageSize: 50
+          });
+        } catch (err) {
+          state.error = err.message;
+        } finally {
+          state.loading = false;
+          render();
+        }
+      }
+
+      async function loadConfig() {
+        state.loading = true;
+        state.error = '';
+        render();
+        try {
+          const data = await callTool('app_get_config', {});
+          state.configData = data;
+          if (data && data.preferences) state.compactTable = Boolean(data.preferences.compactTable);
+        } catch (err) {
+          state.error = err.message;
+        } finally {
+          state.loading = false;
+          render();
+        }
+      }
+
+      async function patchPreference(key, value) {
+        try {
+          const res = await callTool('app_update_preferences', { patch: { [key]: value } });
+          if (state.configData && res.preferences) {
+            state.configData.preferences = res.preferences;
+          }
+          if (res.preferences) state.compactTable = Boolean(res.preferences.compactTable);
+          if (key === 'currency' || key === 'pricingMode' || key === 'overviewRange') {
+            if (key === 'overviewRange' && value) state.range = value;
+            state.overview = null;
+            state.requests = null;
+          }
+          showToast('Đã lưu tùy chọn riêng: ' + key);
+          render();
+        } catch (err) {
+          showToast('Lưu thất bại: ' + err.message, true);
+        }
+      }
+
+      function switchTab(tab) {
+        state.tab = tab;
+        state.error = '';
+        if (tab === 'overview' && !state.overview) return loadOverview();
+        if (tab === 'quota' && !state.quota) return loadQuota();
+        if (tab === 'requests' && !state.requests) return loadRequests();
+        if (tab === 'config' && !state.configData) return loadConfig();
+        render();
+      }
+
+      function refreshCurrent() {
+        if (state.tab === 'overview') return loadOverview();
+        if (state.tab === 'quota') return loadQuota();
+        if (state.tab === 'requests') return loadRequests();
+        if (state.tab === 'config') return loadConfig();
+      }
+
+      function renderBurnSvg(curve) {
+        const pts = (curve && curve.points) || [];
+        if (pts.length < 2) {
+          return el('div', { class: 'ptmod-web-panel-muted', text: 'Chưa đủ dữ liệu điểm mẫu để vẽ đường tiêu thụ.' });
+        }
+        const W = 520;
+        const H = 104;
+        const padL = 34;
+        const padR = 10;
+        const padT = 10;
+        const padB = 20;
+        const minT = pts[0].atMs;
+        const maxT = Math.max(minT + 1, pts[pts.length - 1].atMs);
+        const xOf = t => padL + ((t - minT) / (maxT - minT)) * (W - padL - padR);
+        const yOf = pct => padT + ((100 - Math.max(0, Math.min(100, pct))) / 100) * (H - padT - padB);
+        const dLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xOf(p.atMs).toFixed(1)},${yOf(p.remainingPercent).toFixed(1)}`).join(' ');
+        const dArea = `${dLine} L${xOf(pts[pts.length - 1].atMs).toFixed(1)},${H - padB} L${xOf(pts[0].atMs).toFixed(1)},${H - padB} Z`;
+        const last = pts[pts.length - 1];
+
+        return svgEl('svg', { class: 'ptmod-web-panel-svg-box', viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none' },
+          svgEl('line', { x1: padL, y1: padT, x2: W - padR, y2: padT, stroke: 'var(--ptmod-web-panel-border-2)', 'stroke-dasharray': '3,3' }),
+          svgEl('line', { x1: padL, y1: (padT + H - padB) / 2, x2: W - padR, y2: (padT + H - padB) / 2, stroke: 'var(--ptmod-web-panel-border-2)', 'stroke-dasharray': '3,3' }),
+          svgEl('line', { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: 'var(--ptmod-web-panel-border)' }),
+          svgEl('text', { x: 4, y: padT + 4, 'font-size': 9, fill: 'var(--ptmod-web-panel-text-3)' }, '100%'),
+          svgEl('text', { x: 8, y: (padT + H - padB) / 2 + 3, 'font-size': 9, fill: 'var(--ptmod-web-panel-text-3)' }, '50%'),
+          svgEl('text', { x: 12, y: H - padB + 3, 'font-size': 9, fill: 'var(--ptmod-web-panel-text-3)' }, '0%'),
+          svgEl('path', { d: dArea, fill: 'var(--ptmod-web-panel-accent)', opacity: '0.14' }),
+          svgEl('path', { d: dLine, fill: 'none', stroke: 'var(--ptmod-web-panel-accent)', 'stroke-width': 2 }),
+          svgEl('circle', { cx: xOf(last.atMs).toFixed(1), cy: yOf(last.remainingPercent).toFixed(1), r: 3.5, fill: 'var(--ptmod-web-panel-accent)' }),
+          svgEl('text', { x: padL, y: H - 5, 'font-size': 9, fill: 'var(--ptmod-web-panel-text-3)' }, fmtTime(minT).slice(0, 11)),
+          svgEl('text', { x: W - padR, y: H - 5, 'font-size': 9, 'text-anchor': 'end', fill: 'var(--ptmod-web-panel-text-3)' }, fmtTime(maxT).slice(0, 11))
+        );
+      }
+
+      function renderOverview() {
+        const d = state.overview;
+        if (!d) return el('div', { class: 'ptmod-web-panel-empty', text: state.loading ? 'Đang tải dữ liệu tổng quan…' : 'Chưa có dữ liệu.' });
+        const k = d.kpis;
+        const tblCls = 'ptmod-web-panel-table' + (state.compactTable ? ' is-compact' : '');
+        const ranges = [
+          ['weeklyQuota', 'Chu kỳ tuần'],
+          ['today', 'Hôm nay'],
+          ['24h', '24h'],
+          ['7d', '7 ngày'],
+          ['30d', '30 ngày'],
+          ['all', 'Tất cả']
+        ];
+
+        const sourceSelect = el('select', {
+          class: 'ptmod-web-panel-select',
+          onchange: e => { state.source = e.target.value; loadOverview(); }
+        },
+          el('option', { value: 'all', selected: state.source === 'all', text: 'Tất cả nguồn' }),
+          (d.filters.sources || []).map(s => el('option', { value: s, selected: state.source === s, text: s }))
+        );
+
+        const modelSelect = el('select', {
+          class: 'ptmod-web-panel-select',
+          onchange: e => { state.model = e.target.value; loadOverview(); }
+        },
+          el('option', { value: 'all', selected: state.model === 'all', text: 'Tất cả model' }),
+          (d.filters.models || []).map(m => el('option', { value: m, selected: state.model === m, text: m }))
+        );
+
+        const quotaItems = (d.quotaPreview || []).slice(0, 4);
+        const maxTok = Math.max(1, ...d.daily.map(x => x.tokens || 0));
+
+        return [
+          el('div', { class: 'ptmod-web-panel-toolbar' },
+            el('div', { class: 'ptmod-web-panel-segmented' },
+              ranges.map(([id, label]) => el('button', {
+                class: 'ptmod-web-panel-seg-btn' + (state.range === id ? ' is-active' : ''),
+                text: label,
+                onclick: () => { state.range = id; loadOverview(); }
+              }))
+            ),
+            el('div', { class: 'ptmod-web-panel-actions' }, sourceSelect, modelSelect)
+          ),
+
+          quotaItems.length ? el('div', { class: 'ptmod-web-panel-quota-strip' },
+            quotaItems.map(q => {
+              const tone = quotaTone(q.remainingPercent);
+              const lbl = q.groupName ? `${q.groupName.replace(' models', '').replace(' Models', '')} · ${q.window}` : q.bucketId;
+              return el('div', { class: 'ptmod-web-panel-quota-mini', onclick: () => switchTab('quota') },
+                el('div', { class: 'ptmod-web-panel-quota-mini-head' },
+                  el('span', { class: 'ptmod-web-panel-muted', style: 'font-weight:600;', text: lbl }),
+                  el('span', { style: 'font-weight:700;', text: q.remainingPercent != null ? q.remainingPercent.toFixed(1) + '%' : '-' })
+                ),
+                barTrack(q.remainingPercent, tone),
+                el('div', { class: 'ptmod-web-panel-muted', style: 'font-size:10.5px;', text: fmtCountdown(q.resetTimeMs) })
+              );
+            })
+          ) : null,
+
+          el('div', { class: 'ptmod-web-panel-kpi-grid' },
+            el('div', { class: 'ptmod-web-panel-kpi-card' },
+              el('div', { class: 'ptmod-web-panel-kpi-label', text: 'Requests' }),
+              el('div', { class: 'ptmod-web-panel-kpi-val', text: fmtInt(k.totalRequests) }),
+              el('div', { class: 'ptmod-web-panel-kpi-sub', text: `Thành công ${k.successRate}% · Lỗi ${fmtInt(k.errorRequests)}` })
+            ),
+            el('div', { class: 'ptmod-web-panel-kpi-card' },
+              el('div', { class: 'ptmod-web-panel-kpi-label', text: 'Tổng Tokens' }),
+              el('div', { class: 'ptmod-web-panel-kpi-val', text: fmtNum(k.totalTokens) }),
+              el('div', { class: 'ptmod-web-panel-kpi-sub', text: `Cache hit ${k.cacheHitPercent}% · Out ${fmtNum(k.outputTokens)}` })
+            ),
+            el('div', { class: 'ptmod-web-panel-kpi-card' },
+              el('div', { class: 'ptmod-web-panel-kpi-label', text: `Chi phí ước tính (${d.pricingMode})` }),
+              el('div', { class: 'ptmod-web-panel-kpi-val', text: fmtMoney(k.costUsd, d.currencyMeta) }),
+              el('div', { class: 'ptmod-web-panel-kpi-sub', text: `Tiết kiệm cache ${fmtMoney(k.cacheSavingsUsd, d.currencyMeta)}` })
+            ),
+            el('div', { class: 'ptmod-web-panel-kpi-card' },
+              el('div', { class: 'ptmod-web-panel-kpi-label', text: 'Tốc độ stream TB' }),
+              el('div', { class: 'ptmod-web-panel-kpi-val', text: k.avgStreamTps ? k.avgStreamTps + ' t/s' : '-' }),
+              el('div', { class: 'ptmod-web-panel-kpi-sub', text: `TTFT TB ${k.avgTtftMs ? (k.avgTtftMs / 1000).toFixed(2) + 's' : '-'}` })
+            )
+          ),
+
+          el('div', { class: 'ptmod-web-panel-card' },
+            el('div', { class: 'ptmod-web-panel-card-head' },
+              el('div', { class: 'ptmod-web-panel-card-title', text: `Hoạt động theo ngày (${d.daily.length} ngày)` }),
+              el('div', { class: 'ptmod-web-panel-muted', text: `Từ ${fmtTime(d.rangeStartMs)}` })
+            ),
+            d.daily.length ? el('div', { class: 'ptmod-web-panel-chart' },
+              d.daily.map(day => {
+                const pct = Math.max(3, Math.round((day.tokens / maxTok) * 100));
+                const tip = `${day.date}: ${fmtInt(day.requests)} req, ${fmtNum(day.tokens)} tokens, ${fmtMoney(day.costUsd, d.currencyMeta)}`;
+                return el('div', { class: 'ptmod-web-panel-chart-col', title: tip },
+                  el('div', { class: 'ptmod-web-panel-chart-bar-wrap' },
+                    el('div', { class: 'ptmod-web-panel-chart-bar', style: `height:${pct}%` })
+                  ),
+                  el('div', { class: 'ptmod-web-panel-chart-lbl', text: day.date.slice(5) })
+                );
+              })
+            ) : el('div', { class: 'ptmod-web-panel-muted', text: 'Không có request nào trong khoảng thời gian này.' })
+          ),
+
+          el('div', { class: 'ptmod-web-panel-two-col' },
+            el('div', { class: 'ptmod-web-panel-card' },
+              el('div', { class: 'ptmod-web-panel-card-head' },
+                el('div', { class: 'ptmod-web-panel-card-title', text: 'Phân tích theo Model' }),
+                el('span', { class: 'ptmod-web-panel-muted', text: `${d.models.length} model` })
+              ),
+              el('div', { class: 'ptmod-web-panel-table-wrap' },
+                el('table', { class: tblCls },
+                  el('thead', null, el('tr', null,
+                    el('th', { text: 'Model' }),
+                    el('th', { class: 'ptmod-web-panel-num', text: 'Req' }),
+                    el('th', { class: 'ptmod-web-panel-num', text: 'Tokens' }),
+                    el('th', { text: 'Tỉ trọng' }),
+                    el('th', { class: 'ptmod-web-panel-num', text: 'Cache' }),
+                    el('th', { class: 'ptmod-web-panel-num', text: 'Chi phí' }),
+                    el('th', { class: 'ptmod-web-panel-num', text: 'TPS' })
+                  )),
+                  el('tbody', null,
+                    d.models.length ? d.models.map(m => el('tr', null,
+                      el('td', { class: 'ptmod-web-panel-mono', text: m.model }),
+                      el('td', { class: 'ptmod-web-panel-num', text: fmtInt(m.requests) }),
+                      el('td', { class: 'ptmod-web-panel-num', text: fmtNum(m.totalTokens) }),
+                      el('td', null, el('div', { class: 'ptmod-web-panel-share' }, barTrack(m.tokenShare), el('span', { class: 'ptmod-web-panel-mono', text: m.tokenShare + '%' }))),
+                      el('td', { class: 'ptmod-web-panel-num', text: m.cacheHitPercent + '%' }),
+                      el('td', { class: 'ptmod-web-panel-num', text: fmtMoney(m.costUsd, d.currencyMeta) }),
+                      el('td', { class: 'ptmod-web-panel-num', text: m.avgTps || '-' })
+                    )) : el('tr', null, el('td', { colspan: 7, class: 'ptmod-web-panel-muted', text: 'Chưa có dữ liệu' }))
+                  )
+                )
+              )
+            ),
+
+            el('div', { class: 'ptmod-web-panel-card' },
+              el('div', { class: 'ptmod-web-panel-card-head' },
+                el('div', { class: 'ptmod-web-panel-card-title', text: 'Top Projects' }),
+                el('span', { class: 'ptmod-web-panel-muted', text: `${d.projects.length} dự án` })
+              ),
+              el('div', { class: 'ptmod-web-panel-table-wrap' },
+                el('table', { class: tblCls },
+                  el('thead', null, el('tr', null,
+                    el('th', { text: 'Dự án' }),
+                    el('th', { class: 'ptmod-web-panel-num', text: 'Req' }),
+                    el('th', { class: 'ptmod-web-panel-num', text: 'Tokens' }),
+                    el('th', { text: 'Tỉ trọng' }),
+                    el('th', { class: 'ptmod-web-panel-num', text: 'Chi phí' })
+                  )),
+                  el('tbody', null,
+                    d.projects.length ? d.projects.map(p => el('tr', null,
+                      el('td', { style: 'font-weight:600;', text: p.project }),
+                      el('td', { class: 'ptmod-web-panel-num', text: fmtInt(p.requests) }),
+                      el('td', { class: 'ptmod-web-panel-num', text: fmtNum(p.totalTokens) }),
+                      el('td', null, el('div', { class: 'ptmod-web-panel-share' }, barTrack(p.tokenShare, 'ok'), el('span', { class: 'ptmod-web-panel-mono', text: p.tokenShare + '%' }))),
+                      el('td', { class: 'ptmod-web-panel-num', text: fmtMoney(p.costUsd, d.currencyMeta) })
+                    )) : el('tr', null, el('td', { colspan: 5, class: 'ptmod-web-panel-muted', text: 'Chưa có dữ liệu' }))
+                  )
+                )
+              )
+            )
+          )
+        ];
+      }
+
+      function renderQuota() {
+        const q = state.quota;
+        if (!q) return el('div', { class: 'ptmod-web-panel-empty', text: state.loading ? 'Đang tải dữ liệu quota…' : 'Chưa có dữ liệu quota.' });
+        if (!q.accounts.length) return el('div', { class: 'ptmod-web-panel-empty', text: 'Chưa có snapshot quota nào.' });
+
+        return q.accounts.map(acc => el('div', { class: 'ptmod-web-panel-card' },
+          el('div', { class: 'ptmod-web-panel-card-head' },
+            el('div', { class: 'ptmod-web-panel-card-title', text: acc.email }),
+            el('span', { class: 'ptmod-web-panel-muted', text: `Cập nhật: ${fmtTime(acc.observedAt)}` })
+          ),
+          el('div', { class: 'ptmod-web-panel-two-col' },
+            (acc.groups || []).map(g => el('div', { class: 'ptmod-web-panel-card', style: 'background:var(--ptmod-web-panel-bg);' },
+              el('div', { class: 'ptmod-web-panel-card-title', text: g.displayName }),
+              (g.buckets || []).map(b => {
+                const tone = quotaTone(b.remainingPercent);
+                const curve = q.burnCurves && q.burnCurves[`${acc.email}::${b.bucketId}`];
+                return el('div', { style: 'display:flex;flex-direction:column;gap:5px;' },
+                  el('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:6px;' },
+                    el('span', { style: 'font-weight:600;', text: b.window || b.bucketId }),
+                    el('span', { class: `ptmod-web-panel-pill ptmod-web-panel-pill-${tone}`, text: b.remainingPercent != null ? b.remainingPercent.toFixed(1) + '% còn lại' : '-' })
+                  ),
+                  barTrack(b.remainingPercent, tone),
+                  el('div', { class: 'ptmod-web-panel-muted', style: 'display:flex;justify-content:space-between;font-size:11px;' },
+                    el('span', { text: fmtCountdown(b.resetTimeMs) }),
+                    el('span', { text: b.resetTimeMs ? fmtTime(b.resetTimeMs) : '' })
+                  ),
+                  curve ? renderBurnSvg(curve) : null
+                );
+              })
+            ))
+          )
+        ));
+      }
+
+      function renderRequests() {
+        const r = state.requests;
+        if (!r) return el('div', { class: 'ptmod-web-panel-empty', text: state.loading ? 'Đang tải lịch sử request…' : 'Chưa có dữ liệu.' });
+        const tblCls = 'ptmod-web-panel-table' + (state.compactTable ? ' is-compact' : '');
+
+        const searchInput = el('input', {
+          class: 'ptmod-web-panel-input',
+          placeholder: 'Tìm model, project, conversationId, lỗi…',
+          value: state.reqSearch,
+          onkeydown: e => {
+            if (e.key === 'Enter') { state.reqSearch = e.target.value; state.reqPage = 1; loadRequests(); }
+          },
+          oninput: e => { state.reqSearch = e.target.value; }
+        });
+
+        const rows = [];
+        for (const it of r.items) {
+          const open = state.expandedReqId === it.id;
+          rows.push(el('tr', {
+            class: 'is-clickable',
+            onclick: () => { state.expandedReqId = open ? null : it.id; render(); }
+          },
+            el('td', { class: 'ptmod-web-panel-mono', text: fmtTime(it.timestampMs) }),
+            el('td', { class: 'ptmod-web-panel-mono', text: it.effectiveModel }),
+            el('td', { text: it.projectName || '-' }),
+            el('td', { class: 'ptmod-web-panel-num ptmod-web-panel-mono', text: `${fmtNum(it.inputTokens)} / ${fmtNum(it.cacheReadTokens)} / ${fmtNum(it.outputTokens)}` }),
+            el('td', { class: 'ptmod-web-panel-num', text: it.cacheHitPercent + '%' }),
+            el('td', { class: 'ptmod-web-panel-num', text: it.ttftMs ? (it.ttftMs / 1000).toFixed(2) + 's' : '-' }),
+            el('td', { class: 'ptmod-web-panel-num', text: it.tps || '-' }),
+            el('td', { class: 'ptmod-web-panel-num', text: fmtMoney(it.costUsd, r.currencyMeta) }),
+            el('td', null, el('span', { class: 'ptmod-web-panel-pill ' + (it.status === 'error' ? 'ptmod-web-panel-pill-err' : 'ptmod-web-panel-pill-ok'), text: it.status === 'error' ? 'Lỗi' : 'OK' }))
+          ));
+          if (open) {
+            rows.push(el('tr', { class: 'ptmod-web-panel-detail-row' },
+              el('td', { colspan: 9 },
+                el('div', { class: 'ptmod-web-panel-detail-grid' },
+                  el('div', null, el('div', { class: 'ptmod-web-panel-detail-k', text: 'Conversation ID' }), el('div', { class: 'ptmod-web-panel-detail-v', text: it.conversationId || '-' })),
+                  el('div', null, el('div', { class: 'ptmod-web-panel-detail-k', text: 'Step / Role / Source' }), el('div', { class: 'ptmod-web-panel-detail-v', text: `${it.stepIndex ?? '-'} / ${it.role || '-'} / ${it.source}` })),
+                  el('div', null, el('div', { class: 'ptmod-web-panel-detail-k', text: 'Model yêu cầu → phản hồi' }), el('div', { class: 'ptmod-web-panel-detail-v', text: `${it.model || '-'} → ${it.responseModel || '-'}` })),
+                  el('div', null, el('div', { class: 'ptmod-web-panel-detail-k', text: 'Thinking / Response tokens' }), el('div', { class: 'ptmod-web-panel-detail-v', text: `${fmtInt(it.thinkingTokens)} / ${fmtInt(it.responseTokens)}` })),
+                  el('div', null, el('div', { class: 'ptmod-web-panel-detail-k', text: `Duration / Stream (${it.tpsMode || '-'})` }), el('div', { class: 'ptmod-web-panel-detail-v', text: `${(it.durationMs / 1000).toFixed(2)}s / ${(it.streamingMs / 1000).toFixed(2)}s` })),
+                  el('div', null, el('div', { class: 'ptmod-web-panel-detail-k', text: 'Retries' }), el('div', { class: 'ptmod-web-panel-detail-v', text: String(it.retries) })),
+                  it.error ? el('div', { style: 'grid-column:1/-1;' },
+                    el('div', { class: 'ptmod-web-panel-detail-k', text: 'Lỗi' }),
+                    el('div', { class: 'ptmod-web-panel-detail-v', style: 'color:var(--ptmod-web-panel-err);', text: it.error })
+                  ) : null
+                )
+              )
+            ));
+          }
+        }
+
+        return [
+          el('div', { class: 'ptmod-web-panel-toolbar' },
+            el('div', { class: 'ptmod-web-panel-actions', style: 'flex:1;' },
+              searchInput,
+              el('select', { class: 'ptmod-web-panel-select', onchange: e => { state.reqRange = e.target.value; state.reqPage = 1; loadRequests(); } },
+                [['today', 'Hôm nay'], ['24h', '24h'], ['7d', '7 ngày'], ['30d', '30 ngày'], ['all', 'Tất cả']].map(([v, l]) =>
+                  el('option', { value: v, selected: state.reqRange === v, text: l })
+                )
+              ),
+              el('select', { class: 'ptmod-web-panel-select', onchange: e => { state.reqStatus = e.target.value; state.reqPage = 1; loadRequests(); } },
+                [['all', 'Mọi trạng thái'], ['success', 'Thành công'], ['error', 'Lỗi']].map(([v, l]) =>
+                  el('option', { value: v, selected: state.reqStatus === v, text: l })
+                )
+              ),
+              el('select', { class: 'ptmod-web-panel-select', onchange: e => { state.reqModel = e.target.value; state.reqPage = 1; loadRequests(); } },
+                el('option', { value: 'all', selected: state.reqModel === 'all', text: 'Mọi model' }),
+                (r.filters.models || []).map(m => el('option', { value: m, selected: state.reqModel === m, text: m }))
+              ),
+              el('button', { class: 'ptmod-web-panel-btn ptmod-web-panel-btn-sm ptmod-web-panel-btn-primary', text: 'Lọc', onclick: () => { state.reqPage = 1; loadRequests(); } })
+            ),
+            el('span', { class: 'ptmod-web-panel-muted', text: `${fmtInt(r.totalCount)} request` })
+          ),
+
+          el('div', { class: 'ptmod-web-panel-table-wrap' },
+            el('table', { class: tblCls },
+              el('thead', null, el('tr', null,
+                el('th', { text: 'Thời gian' }),
+                el('th', { text: 'Model' }),
+                el('th', { text: 'Dự án' }),
+                el('th', { class: 'ptmod-web-panel-num', text: 'In / Cache / Out' }),
+                el('th', { class: 'ptmod-web-panel-num', text: 'Cache' }),
+                el('th', { class: 'ptmod-web-panel-num', text: 'TTFT' }),
+                el('th', { class: 'ptmod-web-panel-num', text: 'TPS' }),
+                el('th', { class: 'ptmod-web-panel-num', text: 'Chi phí' }),
+                el('th', { text: 'TT' })
+              )),
+              el('tbody', null, rows.length ? rows : el('tr', null, el('td', { colspan: 9, class: 'ptmod-web-panel-muted', text: 'Không tìm thấy request phù hợp.' })))
+            )
+          ),
+
+          el('div', { class: 'ptmod-web-panel-pager' },
+            el('span', { class: 'ptmod-web-panel-muted', text: `Trang ${r.page} / ${r.totalPages}` }),
+            el('div', { class: 'ptmod-web-panel-actions' },
+              el('button', { class: 'ptmod-web-panel-btn ptmod-web-panel-btn-sm', text: '← Trước', disabled: r.page <= 1, onclick: () => { state.reqPage = Math.max(1, state.reqPage - 1); loadRequests(); } }),
+              el('button', { class: 'ptmod-web-panel-btn ptmod-web-panel-btn-sm', text: 'Sau →', disabled: r.page >= r.totalPages, onclick: () => { state.reqPage += 1; loadRequests(); } })
+            )
+          )
+        ];
+      }
+
+      function renderToggle(checked, onChange) {
+        return el('label', { class: 'ptmod-web-panel-switch' },
+          el('input', { type: 'checkbox', checked: Boolean(checked), onchange: e => onChange(Boolean(e.target.checked)) }),
+          el('span', { class: 'ptmod-web-panel-slider' })
+        );
+      }
+
+      function renderConfig() {
+        const cd = state.configData;
+        if (!cd) return el('div', { class: 'ptmod-web-panel-empty', text: state.loading ? 'Đang tải cấu hình…' : 'Chưa có dữ liệu cấu hình.' });
+        const prefs = cd.preferences || {};
+        const ptSettings = cd.powertoolsSettings || {};
+        const providers = cd.aiProviders || [];
+        const q = state.configSearch.trim().toLowerCase();
+
+        const prefSelectRow = (key, title, desc, options) => el('div', { class: 'ptmod-web-panel-row' },
+          el('div', { class: 'ptmod-web-panel-row-info' },
+            el('div', { class: 'ptmod-web-panel-row-name', text: title }),
+            el('div', { class: 'ptmod-web-panel-row-desc', text: desc })
+          ),
+          el('select', { class: 'ptmod-web-panel-select', onchange: e => patchPreference(key, e.target.value) },
+            options.map(([ov, ol]) => el('option', { value: ov, selected: String(prefs[key] ?? '') === String(ov), text: ol }))
+          )
+        );
+
+        const ptEntries = Object.entries(ptSettings)
+          .filter(([k, v]) => !q || `${k} ${String(v)}`.toLowerCase().includes(q))
+          .sort(([a], [b]) => a.localeCompare(b));
+
+        return [
+          el('div', { class: 'ptmod-web-panel-notice' },
+            'Tuân thủ chuẩn Companion Plugin của Agy Powertools: tùy chọn riêng bên dưới được lưu tách biệt tại ',
+            el('span', { class: 'ptmod-web-panel-mono', text: cd.preferencesPath }),
+            '. File ',
+            el('span', { class: 'ptmod-web-panel-mono', text: 'settings.json' }),
+            ' của Agy Powertools luôn ở chế độ CHỈ ĐỌC (không chỉnh sửa trực tiếp từ companion plugin).'
+          ),
+
+          el('div', { class: 'ptmod-web-panel-group' },
+            el('div', { class: 'ptmod-web-panel-group-title' },
+              el('span', { text: 'Tùy chọn riêng của Powertools Web Panel' }),
+              el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-ok', text: 'Ghi riêng preferences.json' })
+            ),
+            prefSelectRow('defaultTab', 'Tab mặc định khi mở', 'Chọn tab hiển thị đầu tiên khi mở từ sidebar hoặc menu +.', [
+              ['overview', 'Tổng quan'],
+              ['quota', 'Quota & Tài khoản'],
+              ['requests', 'Lịch sử Request'],
+              ['config', 'Cấu hình & Tùy chọn']
+            ]),
+            prefSelectRow('overviewRange', 'Ghi đè khoảng thời gian mặc định', 'Để trống sẽ kế thừa từ Agy Powertools (chỉ đọc).', [
+              ['', 'Theo Agy Powertools'],
+              ['weeklyQuota', 'Chu kỳ tuần'],
+              ['today', 'Hôm nay'],
+              ['24h', '24h'],
+              ['7d', '7 ngày'],
+              ['30d', '30 ngày'],
+              ['all', 'Tất cả']
+            ]),
+            prefSelectRow('currency', 'Ghi đè đơn vị tiền tệ', 'Chỉ áp dụng cho bảng Powertools Web này.', [
+              ['', 'Theo Agy Powertools'],
+              ['USD', 'USD ($)'],
+              ['VND', 'VND (₫)'],
+              ['CNY', 'CNY (¥)'],
+              ['EUR', 'EUR (€)'],
+              ['GBP', 'GBP (£)'],
+              ['JPY', 'JPY (¥)'],
+              ['KRW', 'KRW (₩)'],
+              ['SGD', 'SGD (S$)']
+            ]),
+            prefSelectRow('pricingMode', 'Ghi đè bảng giá', 'Chọn standard hoặc promo cho ước tính chi phí trên Web.', [
+              ['', 'Theo Agy Powertools'],
+              ['standard', 'Standard'],
+              ['promo', 'Promo']
+            ]),
+            el('div', { class: 'ptmod-web-panel-row' },
+              el('div', { class: 'ptmod-web-panel-row-info' },
+                el('div', { class: 'ptmod-web-panel-row-name', text: 'Bảng gọn (Compact table)' }),
+                el('div', { class: 'ptmod-web-panel-row-desc', text: 'Thu nhỏ padding các bảng dữ liệu để xem nhiều dòng hơn.' })
+              ),
+              renderToggle(prefs.compactTable, val => patchPreference('compactTable', val))
+            )
+          ),
+
+          providers.length ? el('div', { class: 'ptmod-web-panel-group' },
+            el('div', { class: 'ptmod-web-panel-group-title' },
+              el('span', { text: `Nhà cung cấp AI tùy chỉnh (${providers.length})` }),
+              el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-info', text: 'ai-providers.json · Chỉ đọc' })
+            ),
+            providers.map(p => el('div', { class: 'ptmod-web-panel-row' },
+              el('div', { class: 'ptmod-web-panel-row-info' },
+                el('div', { class: 'ptmod-web-panel-row-name', text: `${p.name || p.id} (${p.protocol || 'unknown'})` }),
+                el('div', { class: 'ptmod-web-panel-row-desc ptmod-web-panel-mono', text: `${p.baseUrl || ''} · ${(p.models || []).slice(0, 6).join(', ')}` })
+              )
+            ))
+          ) : null,
+
+          el('div', { class: 'ptmod-web-panel-group' },
+            el('div', { class: 'ptmod-web-panel-group-title' },
+              el('span', { text: `Cấu hình Agy Powertools (${ptEntries.length} khóa)` }),
+              el('span', { class: 'ptmod-web-panel-pill', text: 'settings.json · Chỉ đọc' })
+            ),
+            el('div', { class: 'ptmod-web-panel-row' },
+              el('input', {
+                id: 'ptmod-cfg-search',
+                class: 'ptmod-web-panel-input',
+                style: 'flex:1;',
+                placeholder: 'Lọc khóa cấu hình Agy Powertools…',
+                value: state.configSearch,
+                oninput: e => {
+                  state.configSearch = e.target.value;
+                  const pos = e.target.selectionStart;
+                  render();
+                  const next = document.getElementById('ptmod-cfg-search');
+                  if (next) { next.focus(); next.setSelectionRange(pos, pos); }
+                }
+              })
+            ),
+            ptEntries.map(([k, v]) => {
+              const display = typeof v === 'object' ? JSON.stringify(v) : String(v);
+              const badgeCls = v === true ? 'ptmod-web-panel-pill-ok' : (v === false ? '' : 'ptmod-web-panel-pill-info');
+              return el('div', { class: 'ptmod-web-panel-row' },
+                el('div', { class: 'ptmod-web-panel-row-info' },
+                  el('div', { class: 'ptmod-web-panel-row-name ptmod-web-panel-mono', text: k })
+                ),
+                el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-mono ' + badgeCls, text: display.length > 60 ? display.slice(0, 60) + '…' : display })
+              );
+            })
+          )
+        ];
+      }
+
+      function render() {
+        const root = document.getElementById('ptmod-root');
+        const rt = (state.overview && state.overview.runtime) || (state.configData && state.configData.runtime) || {};
+        const sidecarBadge = rt.sidecarRunning
+          ? el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-ok' }, el('span', { class: 'ptmod-web-panel-dot' }), `Powertools ${rt.sidecarVersion || rt.installedVersion || ''}`)
+          : el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-warn' }, el('span', { class: 'ptmod-web-panel-dot' }), 'Chế độ đọc cache');
+
+        const tabs = [
+          ['overview', 'Tổng quan'],
+          ['quota', 'Quota & Tài khoản'],
+          ['requests', 'Lịch sử Request'],
+          ['config', 'Cấu hình & Tùy chọn']
+        ];
+
+        const body = [];
+        if (state.error) {
+          body.push(el('div', { class: 'ptmod-web-panel-notice is-err', text: 'Lỗi: ' + state.error }));
+        }
+        if (state.tab === 'overview') appendChild(body, renderOverview());
+        else if (state.tab === 'quota') appendChild(body, renderQuota());
+        else if (state.tab === 'requests') appendChild(body, renderRequests());
+        else if (state.tab === 'config') appendChild(body, renderConfig());
+
+        const header = el('div', { class: 'ptmod-web-panel-header' },
+          el('div', { class: 'ptmod-web-panel-brand' },
+            el('span', { class: 'ptmod-web-panel-brand-title', text: 'Powertools Web Panel' }),
+            sidecarBadge,
+            el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-info', text: 'MCP App · Read-only' })
+          ),
+          el('div', { class: 'ptmod-web-panel-actions' },
+            el('button', {
+              class: 'ptmod-web-panel-btn ptmod-web-panel-btn-sm',
+              disabled: state.loading,
+              text: state.loading ? 'Đang tải…' : '↻ Làm mới',
+              onclick: refreshCurrent
+            })
+          )
+        );
+
+        const tabBar = el('div', { class: 'ptmod-web-panel-tabs' },
+          tabs.map(([id, lbl]) => el('button', {
+            class: 'ptmod-web-panel-tab' + (state.tab === id ? ' is-active' : ''),
+            text: lbl,
+            onclick: () => switchTab(id)
+          }))
+        );
+
+        const frag = document.createDocumentFragment();
+        frag.appendChild(header);
+        frag.appendChild(tabBar);
+        for (const node of body) {
+          if (node) frag.appendChild(node);
+        }
+        root.replaceChildren(frag);
+        requestAnimationFrame(sendSize);
+      }
+
+      async function bootstrap() {
+        try {
+          const initRes = await rpcRequest('ui/initialize', {
+            protocolVersion: '2026-01-26',
+            appInfo: { name: 'Powertools Web Panel', version: '1.0.0' },
+            appCapabilities: {}
+          });
+          if (initRes && initRes.hostContext) applyHostContext(initRes.hostContext);
+          postToHost({ jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {} });
+
+          if (typeof ResizeObserver === 'function') {
+            new ResizeObserver(() => requestAnimationFrame(sendSize)).observe(document.documentElement);
+          }
+
+          setTimeout(() => {
+            if (!gotInitialToolResult && !state.overview) {
+              loadOverview();
+            }
+          }, 350);
+        } catch (err) {
+          state.error = err.message;
+          render();
+        }
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
