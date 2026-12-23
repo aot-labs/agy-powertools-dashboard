@@ -1250,59 +1250,63 @@
 
       function render() {
         const root = document.getElementById('ptmod-root');
-        const rt = (state.overview && state.overview.runtime) || (state.configData && state.configData.runtime) || {};
-        const sidecarBadge = rt.sidecarRunning
-          ? el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-ok' }, el('span', { class: 'ptmod-web-panel-dot' }), `Powertools ${rt.sidecarVersion || rt.installedVersion || ''}`)
-          : el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-warn' }, el('span', { class: 'ptmod-web-panel-dot' }), 'Chế độ đọc cache');
+        if (!root) return;
+        try {
+          const rt = (state.overview && state.overview.runtime) || (state.configData && state.configData.runtime) || {};
+          const sidecarBadge = rt.sidecarRunning
+            ? el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-ok' }, el('span', { class: 'ptmod-web-panel-dot' }), `Powertools ${rt.sidecarVersion || rt.installedVersion || ''}`)
+            : el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-warn' }, el('span', { class: 'ptmod-web-panel-dot' }), 'Chế độ đọc cache');
 
-        const tabs = [
-          ['overview', 'Tổng quan'],
-          ['quota', 'Quota & Tài khoản'],
-          ['requests', 'Lịch sử Request'],
-          ['config', 'Cấu hình & Tùy chọn']
-        ];
+          const tabs = [
+            ['overview', 'Tổng quan'],
+            ['quota', 'Quota & Tài khoản'],
+            ['requests', 'Lịch sử Request'],
+            ['config', 'Cấu hình & Tùy chọn']
+          ];
 
-        const body = [];
-        if (state.error) {
-          body.push(el('div', { class: 'ptmod-web-panel-notice is-err', text: 'Lỗi: ' + state.error }));
+          const header = el('div', { class: 'ptmod-web-panel-header' },
+            el('div', { class: 'ptmod-web-panel-brand' },
+              el('span', { class: 'ptmod-web-panel-brand-title', text: 'Powertools Web Panel' }),
+              sidecarBadge,
+              el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-info', text: 'MCP App · Read-only' })
+            ),
+            el('div', { class: 'ptmod-web-panel-actions' },
+              el('button', {
+                class: 'ptmod-web-panel-btn ptmod-web-panel-btn-sm',
+                disabled: state.loading,
+                text: state.loading ? 'Đang tải…' : '↻ Làm mới',
+                onclick: refreshCurrent
+              })
+            )
+          );
+
+          const tabBar = el('div', { class: 'ptmod-web-panel-tabs' },
+            tabs.map(([id, lbl]) => el('button', {
+              class: 'ptmod-web-panel-tab' + (state.tab === id ? ' is-active' : ''),
+              text: lbl,
+              onclick: () => switchTab(id)
+            }))
+          );
+
+          const frag = document.createDocumentFragment();
+          frag.appendChild(header);
+          frag.appendChild(tabBar);
+          if (state.error) {
+            frag.appendChild(el('div', { class: 'ptmod-web-panel-notice is-err', text: 'Lỗi: ' + state.error }));
+          }
+          if (state.tab === 'overview') appendChild(frag, renderOverview());
+          else if (state.tab === 'quota') appendChild(frag, renderQuota());
+          else if (state.tab === 'requests') appendChild(frag, renderRequests());
+          else if (state.tab === 'config') appendChild(frag, renderConfig());
+
+          root.replaceChildren(frag);
+          requestAnimationFrame(sendSize);
+        } catch (err) {
+          root.replaceChildren(el('div', {
+            class: 'ptmod-web-panel-notice is-err',
+            text: 'Lỗi hiển thị giao diện: ' + (err && err.message ? err.message : String(err))
+          }));
         }
-        if (state.tab === 'overview') appendChild(body, renderOverview());
-        else if (state.tab === 'quota') appendChild(body, renderQuota());
-        else if (state.tab === 'requests') appendChild(body, renderRequests());
-        else if (state.tab === 'config') appendChild(body, renderConfig());
-
-        const header = el('div', { class: 'ptmod-web-panel-header' },
-          el('div', { class: 'ptmod-web-panel-brand' },
-            el('span', { class: 'ptmod-web-panel-brand-title', text: 'Powertools Web Panel' }),
-            sidecarBadge,
-            el('span', { class: 'ptmod-web-panel-pill ptmod-web-panel-pill-info', text: 'MCP App · Read-only' })
-          ),
-          el('div', { class: 'ptmod-web-panel-actions' },
-            el('button', {
-              class: 'ptmod-web-panel-btn ptmod-web-panel-btn-sm',
-              disabled: state.loading,
-              text: state.loading ? 'Đang tải…' : '↻ Làm mới',
-              onclick: refreshCurrent
-            })
-          )
-        );
-
-        const tabBar = el('div', { class: 'ptmod-web-panel-tabs' },
-          tabs.map(([id, lbl]) => el('button', {
-            class: 'ptmod-web-panel-tab' + (state.tab === id ? ' is-active' : ''),
-            text: lbl,
-            onclick: () => switchTab(id)
-          }))
-        );
-
-        const frag = document.createDocumentFragment();
-        frag.appendChild(header);
-        frag.appendChild(tabBar);
-        for (const node of body) {
-          if (node) frag.appendChild(node);
-        }
-        root.replaceChildren(frag);
-        requestAnimationFrame(sendSize);
       }
 
       async function bootstrap() {

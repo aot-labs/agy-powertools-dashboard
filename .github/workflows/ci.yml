@@ -100,6 +100,78 @@ jobs:
             assert.equal(stderr, '');
 
             child.stdin.end();
+
+            // Mock-DOM render smoke test across all 4 tabs
+            const mkNode = (tag, ns = null) => ({
+              tag, ns, attrs: {}, children: [], listeners: {}, style: { setProperty() {} },
+              textContent: '', className: '', value: '', checked: false, disabled: false, hidden: false,
+              appendChild(c) { if (c) this.children.push(c); return c; },
+              replaceChildren(...cs) { this.children = cs.filter(Boolean); },
+              setAttribute(k, v) { this.attrs[k] = String(v); },
+              addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); }
+            });
+            const rootNode = mkNode('div');
+            const toastNode = mkNode('div');
+            const messageHandlers = [];
+            const mockWin = {
+              innerWidth: 960,
+              addEventListener(ev, fn) { if (ev === 'message') messageHandlers.push(fn); },
+              parent: {
+                postMessage(msg) {
+                  if (msg.method === 'ui/initialize') {
+                    queueMicrotask(() => messageHandlers.forEach(fn => fn({
+                      data: { jsonrpc: '2.0', id: msg.id, result: { hostContext: { theme: 'dark', styles: { variables: {} } } } }
+                    })));
+                  } else if (msg.method === 'ui/notifications/initialized') {
+                    queueMicrotask(() => messageHandlers.forEach(fn => fn({
+                      data: { jsonrpc: '2.0', method: 'ui/notifications/tool-result', params: r5.result }
+                    })));
+                  } else if (msg.method === 'tools/call') {
+                    const name = msg.params.name;
+                    const res = name === 'app_get_quota'
+                      ? { content: [], structuredContent: { nowMs: Date.now(), currency: 'USD', accounts: [], burnCurves: {}, timeline: [] } }
+                      : name === 'app_get_requests'
+                        ? { content: [], structuredContent: { range: '7d', page: 1, totalPages: 1, totalCount: 0, currency: 'USD', filters: { models: [], sources: [] }, items: [] } }
+                        : name === 'app_get_config'
+                          ? { content: [], structuredContent: { preferences: { defaultTab: 'overview', overviewRange: '', currency: '', pricingMode: '', compactTable: false }, preferencesPath: '/tmp/pref.json', powertoolsSettings: {}, aiProviders: [], runtime: {} } }
+                          : r5.result;
+                    queueMicrotask(() => messageHandlers.forEach(fn => fn({ data: { jsonrpc: '2.0', id: msg.id, result: res } })));
+                  }
+                }
+              }
+            };
+            const mockDoc = {
+              documentElement: { ...mkNode('html'), scrollHeight: 600 },
+              getElementById(id) { return id === 'ptmod-root' ? rootNode : id === 'ptmod-toast' ? toastNode : null; },
+              createElement(t) { return mkNode(t); },
+              createElementNS(ns, t) { return mkNode(t, ns); },
+              createDocumentFragment() { return mkNode('#fragment'); },
+              createTextNode(t) { return { text: String(t) }; }
+            };
+            new Function('window', 'document', 'requestAnimationFrame', m[1])(mockWin, mockDoc, fn => fn());
+            await new Promise(r => setTimeout(r, 80));
+            const findButtons = (node, out = []) => {
+              if (!node || !node.children) return out;
+              if (node.tag === 'button' && node.listeners.click) out.push(node);
+              for (const c of node.children) findButtons(c, out);
+              return out;
+            };
+            const textOf = node => {
+              if (!node) return '';
+              if (typeof node.text === 'string') return node.text;
+              return (node.textContent || '') + (node.children || []).map(textOf).join(' ');
+            };
+            assert(!textOf(rootNode).includes('Lỗi hiển thị giao diện'), 'Overview render error: ' + textOf(rootNode));
+            assert(rootNode.children.length >= 1, 'Overview root empty');
+            for (const label of ['Quota & Tài khoản', 'Lịch sử Request', 'Cấu hình & Tùy chọn', 'Tổng quan']) {
+              const btn = findButtons(rootNode).find(b => b.textContent === label);
+              assert(btn, 'Tab button missing: ' + label);
+              btn.listeners.click[0]({});
+              await new Promise(r => setTimeout(r, 30));
+              assert(!textOf(rootNode).includes('Lỗi hiển thị giao diện'), 'Render error on tab ' + label + ': ' + textOf(rootNode));
+              assert(rootNode.children.length >= 1, 'Root empty on tab ' + label);
+            }
+
             fs.rmSync(tmpRoot, { recursive: true, force: true });
             console.log('CI checks passed');
           "
